@@ -1,0 +1,10 @@
+.env
+*.key
+*.pem
+*.pfx
+*.pcap
+*.pcapng
+*.evtx
+__pycache__/
+.venv/
+.DS_Store
