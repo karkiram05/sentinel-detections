@@ -19,6 +19,10 @@ Started 17 December 2026. No rules are built yet.
 
 Technique IDs follow ATT&CK v20.1.
 
+## KQL practice
+
+The [kql-practice](kql-practice) folder holds the queries I used to learn KQL, with sample data and tested results.
+
 ## When a rule counts as done
 
 1. The test attack ran on the lab VM.

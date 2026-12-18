@@ -1,0 +1,16 @@
+let Logins = datatable(TimeGenerated:datetime, Computer:string, Account:string, IpAddress:string, EventID:int, LogonType:int)
+[
+    datetime(2026-12-17 08:02), "WS01", "anna", "10.0.0.15", 4624, 2,
+    datetime(2026-12-17 08:40), "WS02", "bob", "10.0.0.22", 4624, 2,
+    datetime(2026-12-17 09:10), "SRV01", "admin", "203.0.113.50", 4625, 3,
+    datetime(2026-12-17 09:11), "SRV01", "admin", "203.0.113.50", 4625, 3,
+    datetime(2026-12-17 09:11), "SRV01", "admin", "203.0.113.50", 4625, 3,
+    datetime(2026-12-17 09:12), "SRV01", "svc_backup", "203.0.113.50", 4625, 3,
+    datetime(2026-12-17 09:12), "SRV01", "admin", "203.0.113.50", 4625, 3,
+    datetime(2026-12-17 09:13), "SRV01", "admin", "203.0.113.50", 4625, 3,
+    datetime(2026-12-17 09:14), "SRV01", "admin", "203.0.113.50", 4624, 10,
+    datetime(2026-12-17 09:30), "WS02", "bob", "10.0.0.22", 4625, 2,
+    datetime(2026-12-17 09:31), "WS02", "bob", "10.0.0.22", 4624, 2,
+    datetime(2026-12-17 10:05), "WS01", "anna", "10.0.0.15", 4625, 2,
+    datetime(2026-12-17 10:20), "SRV01", "svc_backup", "198.51.100.7", 4625, 3
+];
