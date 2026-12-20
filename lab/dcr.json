@@ -1,0 +1,28 @@
+{
+  "location": "__LOCATION__",
+  "properties": {
+    "dataSources": {
+      "windowsEventLogs": [
+        {
+          "name": "security",
+          "streams": ["Microsoft-SecurityEvent"],
+          "xPathQueries": ["Security!*"]
+        },
+        {
+          "name": "sysmon",
+          "streams": ["Microsoft-Event"],
+          "xPathQueries": ["Microsoft-Windows-Sysmon/Operational!*"]
+        }
+      ]
+    },
+    "destinations": {
+      "logAnalytics": [
+        { "name": "lab-workspace", "workspaceResourceId": "__WORKSPACE_ID__" }
+      ]
+    },
+    "dataFlows": [
+      { "streams": ["Microsoft-SecurityEvent"], "destinations": ["lab-workspace"] },
+      { "streams": ["Microsoft-Event"], "destinations": ["lab-workspace"] }
+    ]
+  }
+}
