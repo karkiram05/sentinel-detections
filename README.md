@@ -4,7 +4,7 @@ A small lab for catching attacks in Microsoft Sentinel. I run a safe test attack
 
 ## Status
 
-Started 17 December 2026. No rules are built yet.
+Started 17 December 2026. The lab is running and its logs reach Sentinel (see [lab](lab)). No rules are built yet.
 
 | # | Detection | MITRE ATT&CK | Log | Status |
 | --- | --- | --- | --- | --- |

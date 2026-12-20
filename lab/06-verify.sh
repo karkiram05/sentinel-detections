@@ -2,6 +2,7 @@
 set -euo pipefail
 RG=rg-sentinel-lab
 LAW=law-sentinel-lab
+az extension add -n log-analytics --upgrade -o none
 WS=$(az monitor log-analytics workspace show -g "$RG" -n "$LAW" --query customerId -o tsv)
 
 run() {
