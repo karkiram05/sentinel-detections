@@ -4,6 +4,10 @@ RG=rg-sentinel-lab
 LOC=swedencentral
 LAW=law-sentinel-lab
 
+for ns in Microsoft.OperationalInsights Microsoft.OperationsManagement Microsoft.SecurityInsights Microsoft.Insights Microsoft.Compute Microsoft.Network; do
+  az provider register -n "$ns" --wait -o none
+done
+
 az group create -n "$RG" -l "$LOC" -o none
 az monitor log-analytics workspace create -g "$RG" -n "$LAW" -l "$LOC" --quota 0.5 -o none
 WS_ID=$(az monitor log-analytics workspace show -g "$RG" -n "$LAW" --query id -o tsv)

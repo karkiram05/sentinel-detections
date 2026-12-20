@@ -7,7 +7,7 @@ MYIP=${MYIP:?Set MYIP to your public IP address first}
 
 az vm create -g "$RG" -n "$VM" -l "$LOC" \
   --image MicrosoftWindowsServer:WindowsServer:2022-datacenter-azure-edition-smalldisk:latest \
-  --size Standard_B2s \
+  --size Standard_B2als_v2 \
   --admin-username labadmin \
   --public-ip-sku Standard \
   --nsg-rule NONE \

@@ -6,6 +6,7 @@ LAW=law-sentinel-lab
 VM=vm-win-lab
 DCR=dcr-windows-lab
 
+az extension add -n monitor-control-service --upgrade -o none
 WS_ID=$(az monitor log-analytics workspace show -g "$RG" -n "$LAW" --query id -o tsv)
 VM_ID=$(az vm show -g "$RG" -n "$VM" --query id -o tsv)
 
