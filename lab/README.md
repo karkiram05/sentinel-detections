@@ -16,14 +16,20 @@ The Azure lab the detections run against, built with Azure CLI scripts from Azur
 
 ## Run order
 
-```bash
-./01-workspace.sh
-MYIP=<your public IP> ./02-vm.sh      # asks for the VM admin password
-./03-collect-logs.sh
-az vm run-command invoke -g rg-sentinel-lab -n vm-win-lab --command-id RunPowerShellScript --scripts @04-sysmon-and-audit.ps1
-az vm run-command invoke -g rg-sentinel-lab -n vm-win-lab --command-id RunPowerShellScript --scripts @05-test-event.ps1
-./06-verify.sh                        # wait 10 to 15 minutes after the agent is installed
-```
+Run these from Azure Cloud Shell, inside this folder.
+
+1. `./01-workspace.sh` registers the Azure providers, then creates the resource group, the workspace and Sentinel.
+2. `MYIP=<your public IP> ./02-vm.sh` creates the VM and asks for its admin password.
+3. `./03-collect-logs.sh` installs the agent and links the data collection rule.
+4. Install Sysmon and the audit policy on the VM:
+   ```bash
+   az vm run-command invoke -g rg-sentinel-lab -n vm-win-lab --command-id RunPowerShellScript --scripts @04-sysmon-and-audit.ps1
+   ```
+5. Start and stop Notepad on the VM as a test:
+   ```bash
+   az vm run-command invoke -g rg-sentinel-lab -n vm-win-lab --command-id RunPowerShellScript --scripts @05-test-event.ps1
+   ```
+6. Wait 10 to 15 minutes after step 3, then run `./06-verify.sh`.
 
 When my IP address changes, update the rule:
 

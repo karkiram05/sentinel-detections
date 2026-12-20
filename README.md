@@ -19,9 +19,13 @@ Started 17 December 2026. The lab is running and its logs reach Sentinel (see [l
 
 Technique IDs follow ATT&CK v20.1.
 
-## KQL practice
+## Repository layout
 
-The [kql-practice](kql-practice) folder holds the queries I used to learn KQL, with sample data and tested results.
+| Folder or file | What it holds |
+| --- | --- |
+| [lab](lab) | Scripts that build the Azure lab, with tested results |
+| [kql-practice](kql-practice) | Queries I used to learn KQL, with sample data and tested results |
+| [what-broke.md](what-broke.md) | Every problem I hit while building, its cause and the fix |
 
 ## When a rule counts as done
 

@@ -1,0 +1,10 @@
+let threshold = 3;
+let noisy = Logins
+    | where EventID == 4625
+    | summarize Failed = count(), LastFail = max(TimeGenerated) by IpAddress
+    | where Failed >= threshold;
+Logins
+| where EventID == 4624
+| join kind=inner noisy on IpAddress
+| where TimeGenerated > LastFail
+| project TimeGenerated, Computer, Account, IpAddress, LogonType, Failed

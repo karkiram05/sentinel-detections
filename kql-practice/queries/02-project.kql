@@ -1,0 +1,3 @@
+Logins
+| where EventID == 4625
+| project TimeGenerated, Account, IpAddress

@@ -1,0 +1,4 @@
+Logins
+| where EventID == 4625
+| summarize Failed = count() by bin(TimeGenerated, 30m)
+| sort by TimeGenerated asc

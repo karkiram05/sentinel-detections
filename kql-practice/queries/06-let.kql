@@ -1,0 +1,5 @@
+let threshold = 3;
+Logins
+| where EventID == 4625
+| summarize Failed = count() by IpAddress
+| where Failed >= threshold

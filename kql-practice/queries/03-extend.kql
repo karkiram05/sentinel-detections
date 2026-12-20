@@ -1,0 +1,3 @@
+Logins
+| extend Result = iff(EventID == 4624, "Success", "Failed")
+| project TimeGenerated, Account, Result

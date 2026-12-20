@@ -6,7 +6,7 @@ The seven KQL operators I use most, practised on a small made-up Windows login l
 
 1. Open any KQL editor, such as [KC7](https://kc7cyber.com) or the free [Azure Data Explorer](https://dataexplorer.azure.com) cluster.
 2. Paste `sample-logins.kql`.
-3. Paste one query from `day2-operators.kql` directly under it, with no blank line between, and run it.
+3. Paste one file from `queries` directly under it, with no blank line between, and run it.
 
 ## The sample data
 
@@ -18,18 +18,18 @@ The IP addresses come from ranges reserved for documentation, so none of them ar
 
 Each query was run on 18 December 2026 and gave these results.
 
-| # | Operator | Question | Result |
+| Query | Operator | Question | Result |
 | --- | --- | --- | --- |
-| 1 | `where` | Which logins failed? | 9 rows |
-| 2 | `project` | Same, with only time, account and IP | 9 rows, 3 columns |
-| 3 | `extend` | Add Success or Failed in words | 13 rows, 4 Success and 9 Failed |
-| 4 | `summarize` | Failed logins per IP | 203.0.113.50 has 6, three others have 1 |
-| 5 | `bin` | Failed logins per 30 minutes | 09:00 has 6, 09:30 has 1, 10:00 has 2 |
-| 6 | `let` | Which IPs failed at least 3 times? | 203.0.113.50 |
-| 7 | `join` | Which noisy IP then logged in? | `admin` on SRV01 at 09:14, logon type 10 |
+| [01-where](queries/01-where.kql) | `where` | Which logins failed? | 9 rows |
+| [02-project](queries/02-project.kql) | `project` | Same, with only time, account and IP | 9 rows, 3 columns |
+| [03-extend](queries/03-extend.kql) | `extend` | Add Success or Failed in words | 13 rows, 4 Success and 9 Failed |
+| [04-summarize](queries/04-summarize.kql) | `summarize` | Failed logins per IP | 203.0.113.50 has 6, three others have 1 |
+| [05-bin](queries/05-bin.kql) | `bin` | Failed logins per 30 minutes | 09:00 has 6, 09:30 has 1, 10:00 has 2 |
+| [06-let](queries/06-let.kql) | `let` | Which IPs failed at least 3 times? | 203.0.113.50 |
+| [07-join](queries/07-join.kql) | `join` | Which noisy IP then logged in? | `admin` on SRV01 at 09:14, logon type 10 |
 
 ## Limits
 
-- Query 7 counts failures over the whole log. A real rule needs a time window, or an IP that failed last week and logged in today would match.
+- `07-join` counts failures over the whole log. A real rule needs a time window, or an IP that failed last week and logged in today would match.
 - `bob` failed once and then logged in from 10.0.0.22. The threshold of 3 ignores that on purpose, because one typo is normal.
 - This data is made up. Real `SecurityEvent` rows in Sentinel use the same event IDs but have many more columns.
