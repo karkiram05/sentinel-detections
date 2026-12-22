@@ -2,7 +2,9 @@
 
 **Catches:** At least 5 failed logins (event 4625) from one IP address to one account on one machine, followed by a successful login (event 4624) from the same place within 15 minutes.
 
-**Test:** Atomic Red Team has no password guessing test for a standalone Windows machine. Its Windows tests target a domain controller. So `test.ps1` creates a throwaway local account with a random password, makes 8 SMB logins with wrong passwords, then one with the right password, all to `\\127.0.0.1`. It stops at 8 because the VM locks an account after 10 wrong passwords. The cleanup deletes the account.
+**Test:** Atomic Red Team has no password guessing test for a standalone Windows machine. Its Windows tests target a domain controller. So `test.ps1` creates a throwaway local account with a random password, calls the Windows `LogonUser` function 8 times with wrong passwords, then once with the right one. These are network logins (logon type 3) from the machine itself, so the source IP shows as `-`. It stops at 8 because the VM locks an account after 10 wrong passwords. The cleanup deletes the account.
+
+My first two versions used `net use` and then `New-SmbMapping` against `\\127.0.0.1`. Both hung inside Run Command (see `what-broke.md`). The first also put the account's password in the command line, where event 4688 logged it in plain text. This version sets the password with `New-LocalUser` and a SecureString, so it never appears in a log.
 
 ## What could trigger it by mistake
 
