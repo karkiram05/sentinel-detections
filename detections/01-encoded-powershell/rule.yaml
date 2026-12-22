@@ -1,0 +1,35 @@
+id: bae709e6-9cbd-4f8f-9f6e-0139004da8e6
+name: Encoded PowerShell command
+description: |
+  PowerShell started with -EncodedCommand or one of its short forms, such as -e or -enc.
+  Attackers encode commands to hide them from people and from simple keyword filters.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: 5m
+queryPeriod: 5m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Execution
+relevantTechniques:
+  - T1059.001
+query: |
+  SecurityEvent
+  | where EventID == 4688
+  | where NewProcessName has_any (@"\powershell.exe", @"\pwsh.exe")
+  | where CommandLine matches regex @"(?i)\s[-/]e(c|nc?o?d?e?d?c?o?m?m?a?n?d?)?\s+[A-Za-z0-9+/]{16,}={0,2}"
+  | extend Encoded = extract(@"([A-Za-z0-9+/]{16,}={0,2})\s*$", 1, CommandLine)
+  | extend Decoded = replace_string(base64_decode_tostring(Encoded), "\u0000", "")
+  | project TimeGenerated, Computer, Account, ParentProcessName, NewProcessName, CommandLine, Decoded
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: FullName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Account

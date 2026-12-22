@@ -1,0 +1,35 @@
+id: bd4f65b5-957c-4a37-8fbc-d949a725ebd1
+name: New scheduled task outside the Microsoft folder
+description: |
+  A scheduled task is created anywhere except the built-in \Microsoft\ task folder.
+  Attackers use scheduled tasks to run their code again later or after a restart.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: 5m
+queryPeriod: 5m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+  - Execution
+relevantTechniques:
+  - T1053.005
+query: |
+  SecurityEvent
+  | where EventID == 4698
+  | extend TaskName = extract(@"<Data Name=""TaskName"">([^<]+)</Data>", 1, tostring(EventData))
+  | where TaskName !startswith @"\Microsoft\"
+  | extend Command = extract(@"&lt;Command&gt;([^&]+)&lt;/Command&gt;", 1, tostring(EventData))
+  | project TimeGenerated, Computer, Account, TaskName, Command
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: FullName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Account

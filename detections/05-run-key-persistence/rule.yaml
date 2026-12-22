@@ -1,0 +1,35 @@
+id: e5426d9e-013d-48bb-8011-c155b27499ee
+name: Program set to start at login
+description: |
+  A value is written under a Run or RunOnce registry key, which makes Windows start that program at every login.
+  This is one of the oldest and most common ways to survive a restart.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: WindowsForwardedEvents
+    dataTypes:
+      - Event
+queryFrequency: 5m
+queryPeriod: 5m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - Persistence
+relevantTechniques:
+  - T1547.001
+query: |
+  Event
+  | where Source == "Microsoft-Windows-Sysmon" and EventID == 13
+  | extend Data = parse_xml(EventData).DataItem.EventData.Data
+  | mv-apply d = Data on (summarize Fields = make_bag(bag_pack(tostring(d["@Name"]), tostring(d["#text"]))))
+  | extend TargetObject = tostring(Fields.TargetObject), Details = tostring(Fields.Details), Image = tostring(Fields.Image), User = tostring(Fields.User)
+  | where TargetObject has_any (@"\CurrentVersion\Run\", @"\CurrentVersion\RunOnce\")
+  | project TimeGenerated, Computer, User, Image, TargetObject, Details
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: FullName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: User

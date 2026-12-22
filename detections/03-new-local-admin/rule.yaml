@@ -1,0 +1,40 @@
+id: a96e0d65-ab5d-474a-a7f6-a47afcdb0083
+name: New account added to administrators
+description: |
+  A local account is created and added to the Administrators group within an hour.
+  Attackers do this to keep admin access even if the account they broke into is fixed.
+severity: High
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: 5m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+suppressionDuration: 1h
+tactics:
+  - Persistence
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1136.001
+  - T1098.007
+query: |
+  let created = SecurityEvent
+      | where EventID == 4720
+      | project CreatedTime = TimeGenerated, Computer, NewAccount = TargetUserName, NewAccountSid = TargetSid, CreatedBy = SubjectUserName;
+  SecurityEvent
+  | where EventID == 4732 and TargetSid == "S-1-5-32-544"
+  | project AddedTime = TimeGenerated, Computer, MemberSid, AddedBy = SubjectUserName
+  | join kind=inner created on Computer, $left.MemberSid == $right.NewAccountSid
+  | where AddedTime between (CreatedTime .. (CreatedTime + 1h))
+  | project AddedTime, Computer, NewAccount, NewAccountSid, CreatedBy, AddedBy, CreatedTime
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: FullName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: Name
+        columnName: NewAccount
