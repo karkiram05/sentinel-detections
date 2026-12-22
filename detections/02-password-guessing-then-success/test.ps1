@@ -1,6 +1,8 @@
 param([string]$Mode = 'run')
 $user = 'svc-report'
+$share = '\\127.0.0.1\IPC$'
 if ($Mode -eq 'cleanup') {
+    Remove-SmbMapping -RemotePath $share -Force -ErrorAction SilentlyContinue
     net user $user /delete | Out-Null
     "Deleted $user"
     return
@@ -8,9 +10,11 @@ if ($Mode -eq 'cleanup') {
 $chars = [char[]]'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 $password = (-join (1..20 | ForEach-Object { $chars | Get-Random })) + '!9a'
 net user $user $password /add | Out-Null
+$failed = 0
 foreach ($i in 1..8) {
-    net use \\127.0.0.1\IPC$ /user:$user "wrong-$i" 2>$null | Out-Null
+    try { New-SmbMapping -RemotePath $share -UserName $user -Password "wrong-$i" -ErrorAction Stop | Out-Null }
+    catch { $failed++ }
 }
-net use \\127.0.0.1\IPC$ /user:$user $password | Out-Null
-net use \\127.0.0.1\IPC$ /delete | Out-Null
-"Made 8 failed logins and 1 successful login for $user"
+New-SmbMapping -RemotePath $share -UserName $user -Password $password -ErrorAction Stop | Out-Null
+Remove-SmbMapping -RemotePath $share -Force
+"Made $failed failed logins and 1 successful login for $user"
