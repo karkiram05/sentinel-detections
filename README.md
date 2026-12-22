@@ -4,15 +4,15 @@ A small lab for catching attacks in Microsoft Sentinel. I run a safe test attack
 
 ## Status
 
-Started 17 December 2026. The lab is running and its logs reach Sentinel (see [lab](lab)). No rules are built yet.
+Started 17 December 2026. The lab is running and its logs reach Sentinel (see [lab](lab)). Rules 1 to 5 were tested on 22 December 2026: each one caught its test attack and raised an incident, and all five stayed quiet during normal use. The [incident report](reports/2026-12-22-lab-test-attack.md) walks through that test in plain language.
 
 | # | Detection | MITRE ATT&CK | Log | Status |
 | --- | --- | --- | --- | --- |
-| 1 | Encoded PowerShell command | T1059.001 | Sysmon 1 or 4688 | Planned |
-| 2 | Many failed logins, then a success | T1110.001 | 4625, 4624 | Planned |
-| 3 | New account added to administrators | T1136.001, T1098.007 | 4720, 4732 | Planned |
-| 4 | New scheduled task | T1053.005 | 4698 | Planned |
-| 5 | Program set to start at login | T1547.001 | Sysmon 13 | Planned |
+| 1 | Encoded PowerShell command | T1059.001 | 4688 | [Tested, fired](detections) |
+| 2 | Many failed logins, then a success | T1110.001 | 4625, 4624 | [Tested, fired](detections) |
+| 3 | New account added to administrators | T1136.001, T1098.007 | 4720, 4732 | [Tested, fired](detections) |
+| 4 | New scheduled task | T1053.005 | 4698 | [Tested, fired](detections) |
+| 5 | Program set to start at login | T1547.001 | Sysmon 13 | [Tested, fired](detections) |
 | 6 | Security log cleared | T1685.005 | 1102 | Planned |
 | 7 | Owner role granted in Azure | T1098.003 | AzureActivity | Planned |
 | 8 | Firewall rule opened to the internet | T1686.001 | AzureActivity | Planned |
@@ -24,6 +24,8 @@ Technique IDs follow ATT&CK v20.1.
 | Folder or file | What it holds |
 | --- | --- |
 | [lab](lab) | Scripts that build the Azure lab, with tested results |
+| [detections](detections) | One folder per rule: the rule, the test attack, notes and a screenshot of it firing |
+| [reports](reports) | Incident reports written after each test |
 | [kql-practice](kql-practice) | Queries I used to learn KQL, with sample data and tested results |
 | [what-broke.md](what-broke.md) | Every problem I hit while building, its cause and the fix |
 

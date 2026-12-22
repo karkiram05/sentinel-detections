@@ -30,6 +30,11 @@ Run these from Azure Cloud Shell, inside this folder.
    az vm run-command invoke -g rg-sentinel-lab -n vm-win-lab --command-id RunPowerShellScript --scripts @05-test-event.ps1
    ```
 6. Wait 10 to 15 minutes after step 3, then run `./06-verify.sh`.
+7. Install Invoke-AtomicRedTeam for the detection tests:
+   ```bash
+   az vm run-command invoke -g rg-sentinel-lab -n vm-win-lab --command-id RunPowerShellScript --scripts @07-install-atomic.ps1
+   ```
+   It installs the module and downloads only the four atomics the tests use, pinned to one commit, then prints the account lockout settings.
 
 When my IP address changes, update the rule:
 
@@ -55,4 +60,14 @@ az network nsg rule update -g rg-sentinel-lab --nsg-name vm-win-labNSG -n allow-
 | Notepad as event 4688 | `C:\Windows\System32\notepad.exe`, parent `powershell.exe`, 19:27:40 UTC |
 | Notepad as Sysmon event 1 | Same process, 19:27:40 UTC |
 
-Still to prove by hand: my own remote desktop login showing up as event 4624.
+## Remote desktop login, 22 December 2026
+
+My own remote desktop login reached Sentinel as event 4624 for `labadmin`:
+
+| Logon type | Time (UTC) | Meaning |
+| --- | --- | --- |
+| 3 | 19:39:22 | Network Level Authentication checks the password before the session opens |
+| 10 | 19:39:24 | The remote desktop session itself |
+| 7 | 19:55:46 | Reconnecting to the same session |
+
+All three came from my own IP address, the only one the firewall allows.
