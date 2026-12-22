@@ -9,7 +9,7 @@ requiredDataConnectors:
     dataTypes:
       - SecurityEvent
 queryFrequency: 5m
-queryPeriod: 5m
+queryPeriod: 15m
 triggerOperator: gt
 triggerThreshold: 0
 tactics:
@@ -19,10 +19,12 @@ relevantTechniques:
   - T1053.005
 query: |
   SecurityEvent
+  | where ingestion_time() > ago(5m)
   | where EventID == 4698
   | extend TaskName = extract(@"<Data Name=""TaskName"">([^<]+)</Data>", 1, tostring(EventData))
   | where TaskName !startswith @"\Microsoft\"
   | extend Command = extract(@"&lt;Command&gt;([^&]+)&lt;/Command&gt;", 1, tostring(EventData))
+  | extend Account = strcat(extract(@"<Data Name=""SubjectDomainName"">([^<]+)</Data>", 1, tostring(EventData)), @"\", extract(@"<Data Name=""SubjectUserName"">([^<]+)</Data>", 1, tostring(EventData)))
   | project TimeGenerated, Computer, Account, TaskName, Command
 entityMappings:
   - entityType: Host

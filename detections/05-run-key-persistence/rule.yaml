@@ -9,7 +9,7 @@ requiredDataConnectors:
     dataTypes:
       - Event
 queryFrequency: 5m
-queryPeriod: 5m
+queryPeriod: 15m
 triggerOperator: gt
 triggerThreshold: 0
 tactics:
@@ -18,11 +18,13 @@ relevantTechniques:
   - T1547.001
 query: |
   Event
+  | where ingestion_time() > ago(5m)
   | where Source == "Microsoft-Windows-Sysmon" and EventID == 13
   | extend Data = parse_xml(EventData).DataItem.EventData.Data
   | mv-apply d = Data on (summarize Fields = make_bag(bag_pack(tostring(d["@Name"]), tostring(d["#text"]))))
   | extend TargetObject = tostring(Fields.TargetObject), Details = tostring(Fields.Details), Image = tostring(Fields.Image), User = tostring(Fields.User)
   | where TargetObject has_any (@"\CurrentVersion\Run\", @"\CurrentVersion\RunOnce\")
+  | where not(Image endswith @"\userinit.exe" and TargetObject endswith @"\RunOnce\ctfmon.exe" and Details == "ctfmon.exe /n")
   | project TimeGenerated, Computer, User, Image, TargetObject, Details
 entityMappings:
   - entityType: Host

@@ -9,7 +9,7 @@ requiredDataConnectors:
     dataTypes:
       - SecurityEvent
 queryFrequency: 5m
-queryPeriod: 5m
+queryPeriod: 15m
 triggerOperator: gt
 triggerThreshold: 0
 tactics:
@@ -18,6 +18,7 @@ relevantTechniques:
   - T1059.001
 query: |
   SecurityEvent
+  | where ingestion_time() > ago(5m)
   | where EventID == 4688
   | where NewProcessName has_any (@"\powershell.exe", @"\pwsh.exe")
   | where CommandLine matches regex @"(?i)\s[-/]e(c|nc?o?d?e?d?c?o?m?m?a?n?d?)?\s+[A-Za-z0-9+/]{16,}={0,2}"
