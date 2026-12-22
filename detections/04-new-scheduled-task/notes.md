@@ -2,7 +2,9 @@
 
 **Catches:** A scheduled task is created (event 4698) anywhere except the built-in `\Microsoft\` task folder. The alert shows the task name and the command it runs.
 
-**Test:** Atomic Red Team T1053.005, test 2, "Scheduled task Local". It runs `SCHTASKS /Create /SC ONCE /TN spawn /TR cmd.exe`.
+**Test:** Atomic Red Team T1053.005, test 4, "Powershell Cmdlet Scheduled Task". It registers a task called `AtomicTask` that starts `calc.exe` at every login, running as the Administrators group.
+
+I first used test 2, "Scheduled task Local", but `schtasks /create` without a user to run as fails under SYSTEM with "No mapping between account names and security IDs was done". Run Command runs everything as SYSTEM, so I switched tests.
 
 Event 4698 is only written when the audit policy "Other Object Access Events" is on. `lab/04-sysmon-and-audit.ps1` turns it on.
 
