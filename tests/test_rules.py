@@ -44,7 +44,7 @@ def test_metadata(rule_dir):
     assert rule["severity"] in SEVERITIES
     assert rule["tactics"] and set(rule["tactics"]) <= TACTICS
     assert rule["relevantTechniques"]
-    for technique in rule["relevantTechniques"]:
+    for technique in rule["relevantTechniques"] + rule.get("sentinelTechniques", []):
         assert re.fullmatch(r"T\d{4}(\.\d{3})?", technique)
 
 

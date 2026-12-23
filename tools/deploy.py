@@ -26,7 +26,7 @@ def body(rule):
         "suppressionEnabled": "suppressionDuration" in rule,
         "suppressionDuration": iso(rule.get("suppressionDuration", "1h")),
         "tactics": rule["tactics"],
-        "techniques": sorted({t.split(".")[0] for t in rule["relevantTechniques"]}),
+        "techniques": sorted({t.split(".")[0] for t in rule.get("sentinelTechniques", rule["relevantTechniques"])}),
         "entityMappings": rule.get("entityMappings", []),
         "incidentConfiguration": {
             "createIncident": True,

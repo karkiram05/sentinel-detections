@@ -16,6 +16,8 @@ tactics:
   - DefenseEvasion
 relevantTechniques:
   - T1685.005
+sentinelTechniques:
+  - T1070
 query: |
   SecurityEvent
   | where ingestion_time() > ago(5m)
