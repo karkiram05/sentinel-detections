@@ -1,0 +1,34 @@
+id: 0a8cf51b-c1c0-4433-b50a-1337674928bd
+name: Security log cleared
+description: |
+  Someone cleared the Windows Security log. Attackers do this to erase the record of what they did.
+  Admins almost never need to, so every case is worth a look.
+severity: High
+requiredDataConnectors:
+  - connectorId: SecurityEvents
+    dataTypes:
+      - SecurityEvent
+queryFrequency: 5m
+queryPeriod: 15m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1685.005
+query: |
+  SecurityEvent
+  | where ingestion_time() > ago(5m)
+  | where EventID == 1102
+  | extend ClearedBy = strcat(extract(@"<SubjectDomainName>([^<]+)</SubjectDomainName>", 1, tostring(EventData)), @"\", extract(@"<SubjectUserName>([^<]+)</SubjectUserName>", 1, tostring(EventData)))
+  | extend Account = iff(ClearedBy == @"\", Account, ClearedBy)
+  | project TimeGenerated, Computer, Account, Activity
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: FullName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Account

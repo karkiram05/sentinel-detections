@@ -1,17 +1,10 @@
+import argparse
 import json
-import pathlib
-import subprocess
 
-import yaml
+from lab import RG, WORKSPACE, az, load_rule, rule_dirs
 
-RG = "rg-sentinel-lab"
-WORKSPACE = "law-sentinel-lab"
 API = "2024-03-01"
 TRIGGER = {"gt": "GreaterThan", "lt": "LessThan", "eq": "Equal", "ne": "NotEqual"}
-
-
-def az(*args):
-    return subprocess.run(["az", *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
 def iso(duration):
@@ -49,12 +42,16 @@ def body(rule):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Create or update Sentinel rules from their rule.yaml. Redeploying resets a rule's suppression, so name only the rules you changed.")
+    parser.add_argument("rules", nargs="*", help="rule folders or numbers, such as 06; all rules if left out")
+    args = parser.parse_args()
+
     workspace_id = az("monitor", "log-analytics", "workspace", "show", "-g", RG, "-n", WORKSPACE, "--query", "id", "-o", "tsv")
-    for path in sorted(pathlib.Path(__file__).parent.glob("*/rule.yaml")):
-        rule = yaml.safe_load(path.read_text())
+    for rule_dir in rule_dirs(args.rules):
+        rule = load_rule(rule_dir)
         url = f"https://management.azure.com{workspace_id}/providers/Microsoft.SecurityInsights/alertRules/{rule['id']}?api-version={API}"
         az("rest", "--method", "put", "--url", url, "--body", json.dumps(body(rule)), "-o", "none")
-        print(f"deployed  {path.parent.name}")
+        print(f"deployed  {rule_dir.name}")
 
 
 if __name__ == "__main__":

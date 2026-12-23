@@ -8,7 +8,7 @@ Install-PackageProvider -Name NuGet -MinimumVersion 2.8.5.201 -Force | Out-Null
 Invoke-Expression (Invoke-WebRequest $installer -UseBasicParsing).Content
 Install-AtomicRedTeam -InstallPath 'C:\AtomicRedTeam' -Force
 
-foreach ($t in 'T1059.001', 'T1136.001', 'T1053.005', 'T1547.001') {
+foreach ($t in 'T1059.001', 'T1136.001', 'T1053.005', 'T1547.001', 'T1685.005') {
     New-Item -ItemType Directory -Force -Path "$atomics\$t" | Out-Null
     Invoke-WebRequest "https://raw.githubusercontent.com/redcanaryco/atomic-red-team/$atomicsCommit/atomics/$t/$t.yaml" -OutFile "$atomics\$t\$t.yaml" -UseBasicParsing
 }

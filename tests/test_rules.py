@@ -1,0 +1,85 @@
+import re
+import sys
+import uuid
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+from lab import load_rule, rule_dirs  # noqa: E402
+from deploy import body, iso  # noqa: E402
+
+RULES = rule_dirs()
+REQUIRED = {"id", "name", "description", "severity", "requiredDataConnectors", "queryFrequency",
+            "queryPeriod", "triggerOperator", "triggerThreshold", "tactics", "relevantTechniques", "query"}
+SEVERITIES = {"Informational", "Low", "Medium", "High"}
+TACTICS = {"Reconnaissance", "ResourceDevelopment", "InitialAccess", "Execution", "Persistence",
+           "PrivilegeEscalation", "DefenseEvasion", "CredentialAccess", "Discovery", "LateralMovement",
+           "Collection", "CommandAndControl", "Exfiltration", "Impact"}
+
+
+def minutes(duration):
+    value, unit = int(duration[:-1]), duration[-1]
+    return value * {"m": 1, "h": 60, "d": 1440}[unit]
+
+
+@pytest.fixture(params=RULES, ids=[d.name for d in RULES])
+def rule_dir(request):
+    return request.param
+
+
+def test_folder_has_every_file(rule_dir):
+    for name in ("rule.yaml", "test.ps1", "notes.md", "fired.png"):
+        assert (rule_dir / name).is_file(), f"{rule_dir.name} is missing {name}"
+
+
+def test_folder_name_is_numbered(rule_dir):
+    assert re.fullmatch(r"\d{2}-[a-z0-9-]+", rule_dir.name)
+
+
+def test_metadata(rule_dir):
+    rule = load_rule(rule_dir)
+    assert REQUIRED <= rule.keys(), f"missing {REQUIRED - rule.keys()}"
+    uuid.UUID(rule["id"])
+    assert rule["severity"] in SEVERITIES
+    assert rule["tactics"] and set(rule["tactics"]) <= TACTICS
+    assert rule["relevantTechniques"]
+    for technique in rule["relevantTechniques"]:
+        assert re.fullmatch(r"T\d{4}(\.\d{3})?", technique)
+
+
+def test_schedule(rule_dir):
+    rule = load_rule(rule_dir)
+    frequency, period = minutes(rule["queryFrequency"]), minutes(rule["queryPeriod"])
+    assert 5 <= frequency <= period <= 14 * 1440
+    if "ingestion_time()" in rule["query"]:
+        assert period > frequency, "late events need a look-back longer than the schedule"
+    iso(rule["queryFrequency"])
+
+
+def test_query_reads_its_declared_table(rule_dir):
+    rule = load_rule(rule_dir)
+    tables = {t for c in rule["requiredDataConnectors"] for t in c["dataTypes"]}
+    used = set(re.findall(r"^\s*(?:let \w+ = )?(\w+)\s*$", rule["query"], re.M)) | {rule["query"].split()[0]}
+    assert used & tables, f"query reads none of {tables}"
+    assert all(t in tables for t in used if t[0].isupper()), f"query reads a table not declared: {used - tables}"
+
+
+def test_entity_columns_are_projected(rule_dir):
+    rule = load_rule(rule_dir)
+    projected = rule["query"].strip().splitlines()[-1]
+    assert projected.lstrip("| ").startswith("project ")
+    for entity in rule.get("entityMappings", []):
+        for field in entity["fieldMappings"]:
+            assert re.search(rf"\b{field['columnName']}\b", projected), field["columnName"]
+
+
+def test_deploy_body_builds(rule_dir):
+    props = body(load_rule(rule_dir))["properties"]
+    assert props["queryFrequency"].startswith("PT")
+    assert props["incidentConfiguration"]["createIncident"] is True
+
+
+def test_ids_are_unique():
+    ids = [load_rule(d)["id"] for d in RULES]
+    assert len(ids) == len(set(ids))
