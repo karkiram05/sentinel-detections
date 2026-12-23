@@ -9,7 +9,10 @@ DETECTIONS = pathlib.Path(__file__).resolve().parent.parent / "detections"
 
 
 def az(*args):
-    return subprocess.run(["az", *args], check=True, capture_output=True, text=True).stdout.strip()
+    result = subprocess.run(["az", *args], capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit(f"az {args[0]} failed:\n{result.stderr.strip()}")
+    return result.stdout.strip()
 
 
 def rule_dirs(names=None):
