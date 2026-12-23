@@ -4,7 +4,7 @@ A small lab for catching attacks in Microsoft Sentinel. I run a safe test attack
 
 ## Status
 
-Started 17 December 2026. The lab is running and its logs reach Sentinel (see [lab](lab)). Rules 1 to 5 were tested on 22 December 2026: each one caught its test attack and raised an incident, and all five stayed quiet during normal use. The [incident report](reports/2026-12-22-lab-test-attack.md) walks through that test in plain language.
+Started 17 December 2026. The lab is running and its logs reach Sentinel (see [lab](lab)). Rules 1 to 5 were tested on 22 December 2026 and rule 6 on 23 December: each one caught its test attack and raised an incident, and each stayed quiet during normal use. The [incident report](reports/2026-12-22-lab-test-attack.md) walks through that test in plain language.
 
 | # | Detection | MITRE ATT&CK | Log | Status |
 | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Started 17 December 2026. The lab is running and its logs reach Sentinel (see [l
 | 3 | New account added to administrators | T1136.001, T1098.007 | 4720, 4732 | [Tested, fired](detections) |
 | 4 | New scheduled task | T1053.005 | 4698 | [Tested, fired](detections) |
 | 5 | Program set to start at login | T1547.001 | Sysmon 13 | [Tested, fired](detections) |
-| 6 | Security log cleared | T1685.005 | 1102 | Planned |
+| 6 | Security log cleared | T1685.005 | 1102 | [Tested, fired](detections) |
 | 7 | Owner role granted in Azure | T1098.003 | AzureActivity | Planned |
 | 8 | Firewall rule opened to the internet | T1686.001 | AzureActivity | Planned |
 
@@ -27,7 +27,16 @@ Technique IDs follow ATT&CK v20.1.
 | [detections](detections) | One folder per rule: the rule, the test attack, notes and a screenshot of it firing |
 | [reports](reports) | Incident reports written after each test |
 | [kql-practice](kql-practice) | Queries I used to learn KQL, with sample data and tested results |
-| [what-broke.md](what-broke.md) | Every problem I hit while building, its cause and the fix |
+| [tools](tools) | Scripts that deploy the rules, run the tests and replay rules over past logs |
+| [tests](tests) | Checks on every rule file, run with pytest |
+| [docs/what-broke.md](docs/what-broke.md) | Every problem I hit while building, its cause and the fix |
+
+## Checking the rules
+
+```bash
+pip install -r requirements.txt
+pytest
+```
 
 ## When a rule counts as done
 

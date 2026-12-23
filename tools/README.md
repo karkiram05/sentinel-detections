@@ -1,0 +1,20 @@
+# Tools
+
+Run these from Azure Cloud Shell, at the root of the repo. Each one takes rule numbers or folder names, such as `06`, and works on every rule when given none.
+
+| Command | What it does |
+| --- | --- |
+| `python3 tools/deploy.py [rules]` | Creates or updates rules in Sentinel from their `rule.yaml` |
+| `tools/run-tests.sh run [rules]` | Runs each rule's `test.ps1` on the lab VM, one a minute |
+| `tools/run-tests.sh cleanup [rules]` | Undoes what the tests left behind |
+| `python3 tools/check.py [rules] --timespan <start>/<end> --show` | Replays rules over a past window and lists what they would have caught |
+
+`lab.py` holds the resource names and the shared helpers.
+
+Redeploying a rule resets its suppression, so it reports events it already reported. Deploy only the rules you changed.
+
+A fresh Cloud Shell asks before installing the `log-analytics` extension, and `check.py` hides that question and waits forever. Run this once per session first:
+
+```bash
+az config set extension.use_dynamic_install=yes_without_prompt
+```

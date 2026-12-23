@@ -7,7 +7,7 @@ The Azure lab the detections run against, built with Azure CLI scripts from Azur
 | Resource group | `rg-sentinel-lab` | Sweden Central, the region my subscription allows |
 | Log Analytics workspace | `law-sentinel-lab` | Daily cap of 0.5 GB so a mistake cannot run up a bill |
 | Microsoft Sentinel | on the workspace | First 31 days use the free trial |
-| VM | `vm-win-lab` | Windows Server 2022, `Standard_B2als_v2`, shuts down at 21:00 UTC every day |
+| VM | `vm-win-lab` | Windows Server 2022, `Standard_B2ls_v2` (created as `Standard_B2als_v2`, see Known limits), shuts down at 21:00 UTC every day |
 | Remote desktop | port 3389 | Allowed from one IP address only, mine |
 | Log agent | Azure Monitor Agent | The VM's managed identity has no Azure roles |
 | Data collection rule | `dcr-windows-lab` | All Security events to `SecurityEvent`, all Sysmon events to `Event` |
@@ -43,6 +43,8 @@ az network nsg rule update -g rg-sentinel-lab --nsg-name vm-win-labNSG -n allow-
 ```
 
 ## Known limits
+
+- Sweden Central often has no free capacity for one small size, and the VM then fails to start with `AllocationFailed`. On 23 December I resized it from `Standard_B2als_v2` to `Standard_B2ls_v2`, which has the same 2 vCPUs and 4 GB and costs about the same.
 
 - The Windows Server 2022 Azure Edition image will be blocked for new VMs after 1 February 2027. The next rebuild should use Windows Server 2025.
 - This Sysmon config does not log process access (Sysmon event 10). Rules that need it will need a config change.

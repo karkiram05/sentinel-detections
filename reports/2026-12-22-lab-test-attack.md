@@ -59,4 +59,4 @@ Each test has a matching undo step. At 21:23 I ran all five, then checked the co
 | Run key persistence | T1547.001 | Sysmon 13 on `\CurrentVersion\Run\` or `\RunOnce\` | [05](../detections/05-run-key-persistence) |
 | Scheduled task | T1053.005 | Security 4698, tasks outside `\Microsoft\` | [04](../detections/04-new-scheduled-task) |
 
-Tests 2 to 5 are Atomic Red Team tests run as SYSTEM through Azure Run Command. Test 1 is my own script using the Windows `LogonUser` function, stopped at 8 tries because the account lockout threshold is 10. Replaying every rule with `detections/check.py` over 20:55 to 21:30 returned exactly one match per rule.
+Tests 2 to 5 are Atomic Red Team tests run as SYSTEM through Azure Run Command. Test 1 is my own script using the Windows `LogonUser` function, stopped at 8 tries because the account lockout threshold is 10. Replaying every rule with `tools/check.py` over 20:55 to 21:30 returned exactly one match per rule.
