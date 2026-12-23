@@ -14,7 +14,8 @@ fi
 
 for arg in "$@"; do
   arg=${arg%/}
-  dir=$(ls -d "$arg" "$arg"-* 2>/dev/null | head -1)
+  dir=$arg
+  [ -d "$dir" ] || for match in "$arg"-*/; do dir=${match%/}; break; done
   [ -f "$dir/test.ps1" ] || { echo "no test for $arg" >&2; exit 1; }
   echo "== $dir ($MODE) $(date -u +%H:%M:%S)"
   az vm run-command invoke -g "$RG" -n "$VM" --command-id RunPowerShellScript \
