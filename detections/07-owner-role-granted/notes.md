@@ -6,7 +6,9 @@ The Activity log splits one role assignment into two events with the same `Corre
 
 **Test:** `test.sh`, run from Cloud Shell. It creates a user-assigned managed identity `id-owner-test` that nothing uses and gives it Owner on `rg-sentinel-lab`. `test.sh cleanup` removes the role assignment and the identity.
 
-**Result, 25 December 2026:** the Owner role was granted at 11:06:13 UTC. Sentinel raised a High alert at 11:18:14, on the rule's first run after I deployed it, because the Activity log rows arrived only just before. Defender put it in one incident with rule 8's alert, since both came from the same account minutes apart. Replaying the rule over the two hours of the test found exactly this one assignment.
+**Result, 25 December 2026:** the Owner role was granted at 11:06:13 UTC. Sentinel raised a High alert at 11:18:14, on the rule's first run after I deployed it, because the Activity log rows arrived only just before. Defender put it in one incident with rule 8's alert, since both came from the same account minutes apart. Replaying the rule over the two hours of the test found exactly this one assignment. Running the test again at 11:19 gave a second alert at 11:23:08, about 3 minutes after the change.
+
+The Activity log has only reached the workspace since 25 December, so there is no long quiet period to check yet. That check is still to do.
 
 ## What could trigger it by mistake
 
