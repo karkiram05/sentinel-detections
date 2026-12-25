@@ -2,7 +2,7 @@
 
 metadata name = 'Encoded PowerShell command'
 metadata severity = 'Medium'
-metadata attack = 'T1059.001'
+metadata attack = ''
 metadata test = 'test.ps1'
 
 param workspaceName string = 'law-sentinel-lab'
@@ -39,9 +39,7 @@ SecurityEvent
     tactics: [
       'Execution'
     ]
-    techniques: [
-      'T1059'
-    ]
+    techniques: []
     entityMappings: [
       {
         entityType: 'Host'

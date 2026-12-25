@@ -14,8 +14,7 @@ triggerOperator: gt
 triggerThreshold: 0
 tactics:
   - Execution
-relevantTechniques:
-  - T1059.001
+relevantTechniques: []
 query: |
   SecurityEvent
   | where ingestion_time() > ago(5m)
