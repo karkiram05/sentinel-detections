@@ -41,6 +41,8 @@ pytest
 
 Every pull request runs the same checks in GitHub Actions, builds every `rule.bicep` and scans the whole history for secrets. `main` only accepts changes through a pull request with those checks passing. The actions are pinned to commit SHAs, the downloaded tools are checked against their SHA-256, and the workflow can only read the repository.
 
+Tested on 25 December 2026: [pull request #1](https://github.com/karkiram05/sentinel-detections/pull/1) removed rule 1's ATT&CK ID on purpose. The check failed and GitHub blocked the merge ([screenshot](docs/blocked-pr.png)). A direct push to `main` was refused with "Changes must be made through a pull request".
+
 ## When a rule counts as done
 
 1. The test attack ran on the lab VM.
