@@ -4,7 +4,7 @@ A small lab for catching attacks in Microsoft Sentinel. I run a safe test attack
 
 ## Status
 
-Started 17 December 2026. The lab is running and its logs reach Sentinel (see [lab](lab)). Rules 1 to 5 were tested on 22 December 2026, rule 6 on 23 December and rules 7 and 8 on 25 December: each one caught its test attack and raised an incident, and each stayed quiet during normal use. The [incident report](reports/2026-12-22-lab-test-attack.md) walks through that test in plain language.
+Started 17 December 2026. The lab is running and its logs reach Sentinel (see [lab](lab)). Rules 1 to 5 were tested on 22 December 2026, rule 6 on 23 December and rules 7 and 8 on 25 December: each one caught its test attack and raised an incident. Rules 1 to 6 also stayed quiet during normal use. Rules 7 and 8 read the Activity log, which only reaches the workspace since 25 December, so their quiet-period check is still to do. The [incident report](reports/2026-12-22-lab-test-attack.md) walks through that test in plain language.
 
 | # | Detection | MITRE ATT&CK | Log | Status |
 | --- | --- | --- | --- | --- |
@@ -14,8 +14,8 @@ Started 17 December 2026. The lab is running and its logs reach Sentinel (see [l
 | 4 | New scheduled task | T1053.005 | 4698 | [Tested, fired](detections) |
 | 5 | Program set to start at login | T1547.001 | Sysmon 13 | [Tested, fired](detections) |
 | 6 | Security log cleared | T1685.005 | 1102 | [Tested, fired](detections) |
-| 7 | Owner role granted in Azure | T1098.003 | AzureActivity | [Tested, fired](detections) |
-| 8 | Firewall rule opened to the internet | T1686.001 | AzureActivity | [Tested, fired](detections) |
+| 7 | Owner role granted in Azure | T1098.003 | AzureActivity | [Fired](detections), quiet check pending |
+| 8 | Firewall rule opened to the internet | T1686.001 | AzureActivity | [Fired](detections), quiet check pending |
 
 Technique IDs follow ATT&CK v20.1.
 

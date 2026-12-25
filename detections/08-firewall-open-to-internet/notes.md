@@ -10,7 +10,9 @@ The Start event of a rule change has no details. The rule's settings are in the 
 
 ATT&CK v20 moved "disable or modify cloud firewall" from T1562.007 to T1686.001. Sentinel does not know T1686 yet, so `sentinelTechniques` sends T1562, the parent of the old ID, as with rule 6.
 
-**Result, 25 December 2026:** the rule allowing 3389 from `*` was created at 11:06:27 UTC. Sentinel raised a Medium alert at 11:18:47, in the same incident as rule 7. Replaying the rule over the two hours of the test found exactly this one change; deleting the group did not match.
+**Result, 25 December 2026:** the rule allowing 3389 from `*` was created at 11:06:27 UTC. Sentinel raised a Medium alert at 11:18:47, in the same incident as rule 7. Replaying the rule over the two hours of the test found exactly this one change; deleting the group did not match. Running the test again at 11:20 gave a second alert at 11:23:49.
+
+As with rule 7, the quiet-period check waits until the Activity log has a week of normal use in it.
 
 ## What could trigger it by mistake
 
