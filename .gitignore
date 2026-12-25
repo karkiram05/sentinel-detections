@@ -9,3 +9,6 @@ __pycache__/
 .venv/
 .DS_Store
 .pytest_cache/
+bicep
+gitleaks
+gitleaks.tar.gz

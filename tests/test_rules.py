@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from lab import load_rule, rule_dirs  # noqa: E402
-from deploy import body, iso  # noqa: E402
+from build_bicep import render  # noqa: E402
+from lab import body, iso, load_rule, rule_dirs  # noqa: E402
 
 RULES = rule_dirs()
 REQUIRED = {"id", "name", "description", "severity", "requiredDataConnectors", "queryFrequency",
@@ -29,8 +29,13 @@ def rule_dir(request):
 
 
 def test_folder_has_every_file(rule_dir):
-    for name in ("rule.yaml", "test.ps1", "notes.md", "fired.png"):
+    for name in ("rule.yaml", "rule.bicep", "notes.md", "fired.png"):
         assert (rule_dir / name).is_file(), f"{rule_dir.name} is missing {name}"
+    assert (rule_dir / "test.ps1").is_file() or (rule_dir / "test.sh").is_file(), f"{rule_dir.name} has no test"
+
+
+def test_bicep_matches_yaml(rule_dir):
+    assert (rule_dir / "rule.bicep").read_text() == render(rule_dir), "run tools/build_bicep.py"
 
 
 def test_folder_name_is_numbered(rule_dir):

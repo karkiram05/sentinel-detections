@@ -1,0 +1,42 @@
+id: e9cdf836-620c-447c-9373-1b0e09736a4c
+name: Firewall rule opened to the internet
+description: |
+  A network security group rule now allows inbound traffic from any address on the internet.
+  One wrong rule like this exposes remote desktop, SSH or a database to the whole world.
+severity: Medium
+requiredDataConnectors:
+  - connectorId: AzureActivity
+    dataTypes:
+      - AzureActivity
+queryFrequency: 5m
+queryPeriod: 15m
+triggerOperator: gt
+triggerThreshold: 0
+tactics:
+  - DefenseEvasion
+relevantTechniques:
+  - T1686.001
+sentinelTechniques:
+  - T1562
+query: |
+  let open_sources = dynamic(["*", "0.0.0.0/0", "::/0", "internet", "any"]);
+  AzureActivity
+  | where ingestion_time() > ago(5m)
+  | where OperationNameValue =~ "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE"
+  | extend Rule = parse_json(tostring(Properties_d.responseBody)).properties
+  | where tostring(Rule.direction) =~ "Inbound" and tostring(Rule.access) =~ "Allow"
+  | extend Sources = array_concat(pack_array(tostring(Rule.sourceAddressPrefix)), todynamic(Rule.sourceAddressPrefixes))
+  | mv-expand Source = Sources to typeof(string)
+  | where tolower(Source) in (open_sources)
+  | extend Ports = strcat_array(array_concat(pack_array(tostring(Rule.destinationPortRange)), todynamic(Rule.destinationPortRanges)), " ")
+  | summarize arg_min(TimeGenerated, Caller, Source, Ports) by NsgRule = tostring(Properties_d.entity), CorrelationId
+  | project TimeGenerated, Caller, NsgRule, Source, Ports
+entityMappings:
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: Caller
+  - entityType: AzureResource
+    fieldMappings:
+      - identifier: ResourceId
+        columnName: NsgRule

@@ -28,3 +28,40 @@ def rule_dirs(names=None):
 
 def load_rule(rule_dir):
     return yaml.safe_load((rule_dir / "rule.yaml").read_text())
+
+
+TRIGGER = {"gt": "GreaterThan", "lt": "LessThan", "eq": "Equal", "ne": "NotEqual"}
+
+
+def iso(duration):
+    value, unit = int(duration[:-1]), duration[-1]
+    return f"P{value}D" if unit == "d" else f"PT{value}{unit.upper()}"
+
+
+def body(rule):
+    props = {
+        "displayName": rule["name"],
+        "description": rule["description"].strip(),
+        "severity": rule["severity"],
+        "enabled": True,
+        "query": rule["query"],
+        "queryFrequency": iso(rule["queryFrequency"]),
+        "queryPeriod": iso(rule["queryPeriod"]),
+        "triggerOperator": TRIGGER[rule["triggerOperator"]],
+        "triggerThreshold": rule["triggerThreshold"],
+        "suppressionEnabled": "suppressionDuration" in rule,
+        "suppressionDuration": iso(rule.get("suppressionDuration", "1h")),
+        "tactics": rule["tactics"],
+        "techniques": sorted({t.split(".")[0] for t in rule.get("sentinelTechniques", rule["relevantTechniques"])}),
+        "entityMappings": rule.get("entityMappings", []),
+        "incidentConfiguration": {
+            "createIncident": True,
+            "groupingConfiguration": {
+                "enabled": False,
+                "reopenClosedIncident": False,
+                "lookbackDuration": "PT5H",
+                "matchingMethod": "AllEntities",
+            },
+        },
+    }
+    return {"kind": "Scheduled", "properties": props}
