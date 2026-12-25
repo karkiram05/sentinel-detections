@@ -16,9 +16,14 @@ for arg in "$@"; do
   arg=${arg%/}
   dir=$arg
   [ -d "$dir" ] || for match in "$arg"-*/; do dir=${match%/}; break; done
-  [ -f "$dir/test.ps1" ] || { echo "no test for $arg" >&2; exit 1; }
   echo "== $dir ($MODE) $(date -u +%H:%M:%S)"
-  az vm run-command invoke -g "$RG" -n "$VM" --command-id RunPowerShellScript \
-    --scripts @"$dir/test.ps1" --parameters "Mode=$MODE" --query "value[].message" -o tsv
+  if [ -f "$dir/test.sh" ]; then
+    bash "$dir/test.sh" "$MODE"
+  elif [ -f "$dir/test.ps1" ]; then
+    az vm run-command invoke -g "$RG" -n "$VM" --command-id RunPowerShellScript \
+      --scripts @"$dir/test.ps1" --parameters "Mode=$MODE" --query "value[].message" -o tsv
+  else
+    echo "no test for $arg" >&2; exit 1
+  fi
   if [ "$MODE" = run ] && [ "$arg" != "${@: -1}" ]; then sleep "$PAUSE"; fi
 done
