@@ -4,12 +4,13 @@ Run these from Azure Cloud Shell, at the root of the repo. Each one takes rule n
 
 | Command | What it does |
 | --- | --- |
-| `python3 tools/deploy.py [rules]` | Creates or updates rules in Sentinel from their `rule.yaml` |
+| `python3 tools/build_bicep.py [rules]` | Writes each `rule.bicep` from its `rule.yaml`. `--check` only reports files that are out of date |
+| `python3 tools/deploy.py [rules]` | Deploys each `rule.bicep` to Sentinel as a resource group deployment. Refuses a `rule.bicep` that is out of date |
 | `tools/run-tests.sh run [rules]` | Runs each rule's `test.ps1` on the lab VM, one a minute |
 | `tools/run-tests.sh cleanup [rules]` | Undoes what the tests left behind |
 | `python3 tools/check.py [rules] --timespan <start>/<end> --show` | Replays rules over a past window and lists what they would have caught |
 
-`lab.py` holds the resource names and the shared helpers.
+`lab.py` holds the resource names, the shared helpers and the code that turns `rule.yaml` into the Sentinel rule.
 
 Redeploying a rule resets its suppression, so it reports events it already reported. Deploy only the rules you changed.
 
@@ -17,4 +18,5 @@ A fresh Cloud Shell asks before installing the `log-analytics` extension, and `c
 
 ```bash
 az config set extension.use_dynamic_install=yes_without_prompt
+az config set extension.dynamic_install_allow_preview=true
 ```

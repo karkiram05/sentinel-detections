@@ -12,6 +12,7 @@ The Azure lab the detections run against, built with Azure CLI scripts from Azur
 | Log agent | Azure Monitor Agent | The VM's managed identity has no Azure roles |
 | Data collection rule | `dcr-windows-lab` | All Security events to `SecurityEvent`, all Sysmon events to `Event` |
 | Sysmon | v15.31 | [SwiftOnSecurity config](https://github.com/SwiftOnSecurity/sysmon-config), pinned to one commit |
+| Activity log | `activity-to-sentinel` | The subscription's Administrative, Security, Policy and Alert events go to `AzureActivity`, free of charge |
 | Audit policy | on the VM | Process creation with command line (4688), scheduled tasks (4698), account and group changes (4720, 4732) |
 
 ## Run order
@@ -34,7 +35,8 @@ Run these from Azure Cloud Shell, inside this folder.
    ```bash
    az vm run-command invoke -g rg-sentinel-lab -n vm-win-lab --command-id RunPowerShellScript --scripts @07-install-atomic.ps1
    ```
-   It installs the module and downloads only the four atomics the tests use, pinned to one commit, then prints the account lockout settings.
+   It installs the module and downloads only the atomics the tests use, pinned to one commit, then prints the account lockout settings.
+8. `./08-activity-log.sh` sends the subscription's Activity log to the workspace, for the Azure rules 7 and 8. The first events arrive after about 5 minutes.
 
 When my IP address changes, update the rule:
 
