@@ -4,6 +4,7 @@ description: |
   Someone gave an account or app the Owner role in Azure. Owner can change anything, including who else has access,
   so attackers grant it to keep control of a subscription.
 severity: High
+maturity: 2
 requiredDataConnectors:
   - connectorId: AzureActivity
     dataTypes:

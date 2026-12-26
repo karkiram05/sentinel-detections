@@ -2,6 +2,7 @@
 
 metadata name = 'Security log cleared'
 metadata severity = 'High'
+metadata maturity = '3 (tuned)'
 metadata attack = 'T1685.005'
 metadata test = 'test.ps1'
 
@@ -17,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'Security log cleared'
-    description: 'Someone cleared the Windows Security log. Attackers do this to erase the record of what they did.\nAdmins almost never need to, so every case is worth a look.'
+    description: 'Someone cleared the Windows Security log. Attackers do this to erase the record of what they did.\nAdmins almost never need to, so every case is worth a look.\nMaturity: level 3, tuned.'
     severity: 'High'
     enabled: true
     query: '''

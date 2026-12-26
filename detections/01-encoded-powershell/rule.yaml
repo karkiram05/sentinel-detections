@@ -4,6 +4,7 @@ description: |
   PowerShell started with -EncodedCommand or one of its short forms, such as -e or -enc.
   Attackers encode commands to hide them from people and from simple keyword filters.
 severity: Medium
+maturity: 3
 requiredDataConnectors:
   - connectorId: SecurityEvents
     dataTypes:

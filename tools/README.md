@@ -12,6 +12,8 @@ Run these from Azure Cloud Shell, at the root of the repo. Each one takes rule n
 
 `lab.py` holds the resource names, the shared helpers and the code that turns `rule.yaml` into the Sentinel rule.
 
+After a merge, the `deploy` workflow runs `deploy.py` for the rules that changed. Running it by hand is for the lab only.
+
 Redeploying a rule resets its suppression, so it reports events it already reported. Deploy only the rules you changed.
 
 A fresh Cloud Shell asks before installing the `log-analytics` extension, and `check.py` hides that question and waits forever. Run this once per session first:

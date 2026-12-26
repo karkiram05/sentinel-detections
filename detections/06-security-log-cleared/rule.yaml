@@ -4,6 +4,7 @@ description: |
   Someone cleared the Windows Security log. Attackers do this to erase the record of what they did.
   Admins almost never need to, so every case is worth a look.
 severity: High
+maturity: 3
 requiredDataConnectors:
   - connectorId: SecurityEvents
     dataTypes:

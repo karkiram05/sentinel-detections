@@ -1,0 +1,17 @@
+name: New detection
+description: An attack technique that should have a rule
+labels: [new-detection]
+body:
+  - type: input
+    id: technique
+    attributes:
+      label: MITRE ATT&CK technique
+      placeholder: T1543.003
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters and which log shows it
+    validations:
+      required: true

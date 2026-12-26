@@ -10,6 +10,10 @@ One folder per rule. Each folder holds:
 | `notes.md` | What it catches, what could trigger it by mistake, and how an attacker could avoid it |
 | `fired.png` | The rule's incident in Sentinel after the test |
 
+## Maturity
+
+Each `rule.yaml` has a `maturity` level from 1 (draft) to 3 (tuned), defined in [CONTRIBUTING.md](../CONTRIBUTING.md). The tests refuse a level that the folder's evidence does not back up.
+
 ## Running them
 
 See [tools](../tools) for deploying, testing and replaying rules. The Atomic Red Team tests need Invoke-AtomicRedTeam on the VM first: `lab/07-install-atomic.ps1` installs it, with the atomics pinned to one commit.

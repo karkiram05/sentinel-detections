@@ -4,6 +4,7 @@ description: |
   A network security group rule now allows inbound traffic from any address on the internet.
   One wrong rule like this exposes remote desktop, SSH or a database to the whole world.
 severity: Medium
+maturity: 2
 requiredDataConnectors:
   - connectorId: AzureActivity
     dataTypes:

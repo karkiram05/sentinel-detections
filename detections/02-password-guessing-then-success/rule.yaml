@@ -4,6 +4,7 @@ description: |
   One source IP fails to log in to the same account several times, then succeeds within 15 minutes.
   This is what a password guess that worked looks like.
 severity: High
+maturity: 3
 requiredDataConnectors:
   - connectorId: SecurityEvents
     dataTypes:

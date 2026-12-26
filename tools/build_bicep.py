@@ -3,7 +3,7 @@ import json
 import re
 import sys
 
-from lab import WORKSPACE, body, load_rule, rule_dirs
+from lab import MATURITY, WORKSPACE, body, load_rule, rule_dirs
 
 HEADER = "// Generated from rule.yaml by tools/build_bicep.py. Edit rule.yaml, not this file.\n"
 IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -37,6 +37,7 @@ def render(rule_dir):
     return HEADER + f"""
 metadata name = {literal(rule["name"])}
 metadata severity = {literal(rule["severity"])}
+metadata maturity = {literal(f'{rule["maturity"]} ({MATURITY[rule["maturity"]]})')}
 metadata attack = {literal(", ".join(rule["relevantTechniques"]))}
 metadata test = {literal(test)}
 

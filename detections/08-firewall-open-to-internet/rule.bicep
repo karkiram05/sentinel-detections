@@ -2,6 +2,7 @@
 
 metadata name = 'Firewall rule opened to the internet'
 metadata severity = 'Medium'
+metadata maturity = '2 (tested)'
 metadata attack = 'T1686.001'
 metadata test = 'test.sh'
 
@@ -17,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'Firewall rule opened to the internet'
-    description: 'A network security group rule now allows inbound traffic from any address on the internet.\nOne wrong rule like this exposes remote desktop, SSH or a database to the whole world.'
+    description: 'A network security group rule now allows inbound traffic from any address on the internet.\nOne wrong rule like this exposes remote desktop, SSH or a database to the whole world.\nMaturity: level 2, tested.'
     severity: 'Medium'
     enabled: true
     query: '''

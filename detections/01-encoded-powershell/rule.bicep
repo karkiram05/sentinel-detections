@@ -2,6 +2,7 @@
 
 metadata name = 'Encoded PowerShell command'
 metadata severity = 'Medium'
+metadata maturity = '3 (tuned)'
 metadata attack = 'T1059.001'
 metadata test = 'test.ps1'
 
@@ -17,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'Encoded PowerShell command'
-    description: 'PowerShell started with -EncodedCommand or one of its short forms, such as -e or -enc.\nAttackers encode commands to hide them from people and from simple keyword filters.'
+    description: 'PowerShell started with -EncodedCommand or one of its short forms, such as -e or -enc.\nAttackers encode commands to hide them from people and from simple keyword filters.\nMaturity: level 3, tuned.'
     severity: 'Medium'
     enabled: true
     query: '''

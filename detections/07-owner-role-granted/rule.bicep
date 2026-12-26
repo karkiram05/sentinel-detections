@@ -2,6 +2,7 @@
 
 metadata name = 'Owner role granted in Azure'
 metadata severity = 'High'
+metadata maturity = '2 (tested)'
 metadata attack = 'T1098.003'
 metadata test = 'test.sh'
 
@@ -17,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'Owner role granted in Azure'
-    description: 'Someone gave an account or app the Owner role in Azure. Owner can change anything, including who else has access,\nso attackers grant it to keep control of a subscription.'
+    description: 'Someone gave an account or app the Owner role in Azure. Owner can change anything, including who else has access,\nso attackers grant it to keep control of a subscription.\nMaturity: level 2, tested.'
     severity: 'High'
     enabled: true
     query: '''

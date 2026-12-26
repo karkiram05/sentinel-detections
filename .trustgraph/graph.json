@@ -1,0 +1,145 @@
+{
+  "nodes": [
+    {
+      "id": "repo:karkiram05/sentinel-detections",
+      "type": "repository",
+      "attrs": {
+        "name": "karkiram05/sentinel-detections"
+      }
+    },
+    {
+      "id": "workflow:sentinel-detections/.github/workflows/checks.yml",
+      "type": "workflow",
+      "attrs": {
+        "name": "checks",
+        "path": "sentinel-detections/.github/workflows/checks.yml",
+        "on": [
+          "pull_request",
+          "push"
+        ]
+      }
+    },
+    {
+      "id": "action:actions/checkout",
+      "type": "third_party_action",
+      "attrs": {
+        "uses": "actions/checkout",
+        "is_third_party": false
+      }
+    },
+    {
+      "id": "action:actions/setup-python",
+      "type": "third_party_action",
+      "attrs": {
+        "uses": "actions/setup-python",
+        "is_third_party": false
+      }
+    },
+    {
+      "id": "workflow:sentinel-detections/.github/workflows/deploy.yml",
+      "type": "workflow",
+      "attrs": {
+        "name": "deploy",
+        "path": "sentinel-detections/.github/workflows/deploy.yml",
+        "on": [
+          "push",
+          "workflow_dispatch"
+        ]
+      }
+    },
+    {
+      "id": "action:azure/login",
+      "type": "third_party_action",
+      "attrs": {
+        "uses": "azure/login",
+        "is_third_party": true
+      }
+    },
+    {
+      "id": "oidc:token.actions.githubusercontent.com",
+      "type": "oidc_provider",
+      "attrs": {
+        "issuer": "token.actions.githubusercontent.com"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "repo:karkiram05/sentinel-detections",
+      "target": "workflow:sentinel-detections/.github/workflows/checks.yml",
+      "type": "defines",
+      "attrs": {}
+    },
+    {
+      "source": "repo:karkiram05/sentinel-detections",
+      "target": "workflow:sentinel-detections/.github/workflows/deploy.yml",
+      "type": "defines",
+      "attrs": {}
+    },
+    {
+      "source": "workflow:sentinel-detections/.github/workflows/checks.yml",
+      "target": "action:actions/checkout",
+      "type": "uses_action",
+      "attrs": {
+        "ref": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "pinned": true,
+        "step_name": null,
+        "kind": "action"
+      }
+    },
+    {
+      "source": "workflow:sentinel-detections/.github/workflows/checks.yml",
+      "target": "action:actions/setup-python",
+      "type": "uses_action",
+      "attrs": {
+        "ref": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "pinned": true,
+        "step_name": null,
+        "kind": "action"
+      }
+    },
+    {
+      "source": "workflow:sentinel-detections/.github/workflows/deploy.yml",
+      "target": "action:actions/checkout",
+      "type": "uses_action",
+      "attrs": {
+        "ref": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "pinned": true,
+        "step_name": null,
+        "kind": "action"
+      }
+    },
+    {
+      "source": "workflow:sentinel-detections/.github/workflows/deploy.yml",
+      "target": "action:actions/setup-python",
+      "type": "uses_action",
+      "attrs": {
+        "ref": "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "pinned": true,
+        "step_name": null,
+        "kind": "action"
+      }
+    },
+    {
+      "source": "workflow:sentinel-detections/.github/workflows/deploy.yml",
+      "target": "action:azure/login",
+      "type": "uses_action",
+      "attrs": {
+        "ref": "dd104cccd42cbd608de2c6d3d0c5822097a29b4e",
+        "pinned": true,
+        "step_name": null,
+        "kind": "action"
+      }
+    },
+    {
+      "source": "workflow:sentinel-detections/.github/workflows/deploy.yml",
+      "target": "oidc:token.actions.githubusercontent.com",
+      "type": "requests_token",
+      "attrs": {
+        "jobs": [
+          "deploy"
+        ]
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ description: |
   A scheduled task is created anywhere except the built-in \Microsoft\ task folder.
   Attackers use scheduled tasks to run their code again later or after a restart.
 severity: Medium
+maturity: 3
 requiredDataConnectors:
   - connectorId: SecurityEvents
     dataTypes:

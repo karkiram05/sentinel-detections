@@ -10,7 +10,7 @@ from build_bicep import render  # noqa: E402
 from lab import body, iso, load_rule, rule_dirs  # noqa: E402
 
 RULES = rule_dirs()
-REQUIRED = {"id", "name", "description", "severity", "requiredDataConnectors", "queryFrequency",
+REQUIRED = {"id", "name", "description", "severity", "maturity", "requiredDataConnectors", "queryFrequency",
             "queryPeriod", "triggerOperator", "triggerThreshold", "tactics", "relevantTechniques", "query"}
 SEVERITIES = {"Informational", "Low", "Medium", "High"}
 TACTICS = {"Reconnaissance", "ResourceDevelopment", "InitialAccess", "Execution", "Persistence",
@@ -51,6 +51,18 @@ def test_metadata(rule_dir):
     assert rule["relevantTechniques"]
     for technique in rule["relevantTechniques"] + rule.get("sentinelTechniques", []):
         assert re.fullmatch(r"T\d{4}(\.\d{3})?", technique)
+
+
+def test_maturity_matches_evidence(rule_dir):
+    level = load_rule(rule_dir)["maturity"]
+    assert level in (1, 2, 3)
+    notes = (rule_dir / "notes.md").read_text()
+    if level >= 2:
+        assert (rule_dir / "fired.png").is_file(), "level 2 needs a screenshot of the rule firing"
+        assert "**Result" in notes or "**Test:**" in notes, "level 2 needs the test written down"
+    if level >= 3:
+        assert "## What could trigger it by mistake" in notes, "level 3 needs known false alarms"
+        assert "## How an attacker could avoid it" in notes, "level 3 needs known evasions"
 
 
 def test_schedule(rule_dir):
