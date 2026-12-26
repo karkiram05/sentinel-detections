@@ -2,6 +2,7 @@
 
 metadata name = 'New scheduled task outside the Microsoft folder'
 metadata severity = 'Medium'
+metadata maturity = '3 (tuned)'
 metadata attack = 'T1053.005'
 metadata test = 'test.ps1'
 
@@ -17,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'New scheduled task outside the Microsoft folder'
-    description: 'A scheduled task is created anywhere except the built-in \\Microsoft\\ task folder.\nAttackers use scheduled tasks to run their code again later or after a restart.'
+    description: 'A scheduled task is created anywhere except the built-in \\Microsoft\\ task folder.\nAttackers use scheduled tasks to run their code again later or after a restart.\nMaturity: level 3, tuned.'
     severity: 'Medium'
     enabled: true
     query: '''

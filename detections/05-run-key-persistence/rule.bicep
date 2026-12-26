@@ -2,6 +2,7 @@
 
 metadata name = 'Program set to start at login'
 metadata severity = 'Medium'
+metadata maturity = '3 (tuned)'
 metadata attack = 'T1547.001'
 metadata test = 'test.ps1'
 
@@ -17,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'Program set to start at login'
-    description: 'A value is written under a Run or RunOnce registry key, which makes Windows start that program at every login.\nThis is one of the oldest and most common ways to survive a restart.'
+    description: 'A value is written under a Run or RunOnce registry key, which makes Windows start that program at every login.\nThis is one of the oldest and most common ways to survive a restart.\nMaturity: level 3, tuned.'
     severity: 'Medium'
     enabled: true
     query: '''

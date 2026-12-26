@@ -2,6 +2,7 @@
 
 metadata name = 'New account added to administrators'
 metadata severity = 'High'
+metadata maturity = '3 (tuned)'
 metadata attack = 'T1136.001, T1098.007'
 metadata test = 'test.ps1'
 
@@ -17,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'New account added to administrators'
-    description: 'A local account is created and added to the Administrators group within an hour.\nAttackers do this to keep admin access even if the account they broke into is fixed.'
+    description: 'A local account is created and added to the Administrators group within an hour.\nAttackers do this to keep admin access even if the account they broke into is fixed.\nMaturity: level 3, tuned.'
     severity: 'High'
     enabled: true
     query: '''

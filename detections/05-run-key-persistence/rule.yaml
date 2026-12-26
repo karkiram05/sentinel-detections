@@ -4,6 +4,7 @@ description: |
   A value is written under a Run or RunOnce registry key, which makes Windows start that program at every login.
   This is one of the oldest and most common ways to survive a restart.
 severity: Medium
+maturity: 3
 requiredDataConnectors:
   - connectorId: WindowsForwardedEvents
     dataTypes:

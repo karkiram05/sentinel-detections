@@ -30,6 +30,7 @@ def load_rule(rule_dir):
     return yaml.safe_load((rule_dir / "rule.yaml").read_text())
 
 
+MATURITY = {1: "draft", 2: "tested", 3: "tuned"}
 TRIGGER = {"gt": "GreaterThan", "lt": "LessThan", "eq": "Equal", "ne": "NotEqual"}
 
 
@@ -41,7 +42,7 @@ def iso(duration):
 def body(rule):
     props = {
         "displayName": rule["name"],
-        "description": rule["description"].strip(),
+        "description": f'{rule["description"].strip()}\nMaturity: level {rule["maturity"]}, {MATURITY[rule["maturity"]]}.',
         "severity": rule["severity"],
         "enabled": True,
         "query": rule["query"],

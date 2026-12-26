@@ -12,6 +12,7 @@ The Azure lab the detections run against, built with Azure CLI scripts from Azur
 | Log agent | Azure Monitor Agent | The VM's managed identity has no Azure roles |
 | Data collection rule | `dcr-windows-lab` | All Security events to `SecurityEvent`, all Sysmon events to `Event` |
 | Sysmon | v15.31 | [SwiftOnSecurity config](https://github.com/SwiftOnSecurity/sysmon-config), pinned to one commit |
+| Deploy identity | `id-github-deploy` | Used by GitHub Actions through OpenID Connect. Microsoft Sentinel Contributor on this resource group only |
 | Activity log | `activity-to-sentinel` | The subscription's Administrative, Security, Policy and Alert events go to `AzureActivity`, free of charge |
 | Audit policy | on the VM | Process creation with command line (4688), scheduled tasks (4698), account and group changes (4720, 4732) |
 
@@ -37,6 +38,7 @@ Run these from Azure Cloud Shell, inside this folder.
    ```
    It installs the module and downloads only the atomics the tests use, pinned to one commit, then prints the account lockout settings.
 8. `./08-activity-log.sh` sends the subscription's Activity log to the workspace, for the Azure rules 7 and 8. The first events arrive after about 5 minutes.
+9. `./09-github-oidc.sh` creates `id-github-deploy`, the identity the deploy workflow signs in as. It trusts only GitHub runs from `main` of this repository and gets Microsoft Sentinel Contributor on `rg-sentinel-lab`. It prints three IDs to add as GitHub repository variables: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`.
 
 When my IP address changes, update the rule:
 

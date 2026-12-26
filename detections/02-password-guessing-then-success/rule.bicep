@@ -2,6 +2,7 @@
 
 metadata name = 'Many failed logins, then a success'
 metadata severity = 'High'
+metadata maturity = '3 (tuned)'
 metadata attack = 'T1110.001'
 metadata test = 'test.ps1'
 
@@ -17,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'Many failed logins, then a success'
-    description: 'One source IP fails to log in to the same account several times, then succeeds within 15 minutes.\nThis is what a password guess that worked looks like.'
+    description: 'One source IP fails to log in to the same account several times, then succeeds within 15 minutes.\nThis is what a password guess that worked looks like.\nMaturity: level 3, tuned.'
     severity: 'High'
     enabled: true
     query: '''
