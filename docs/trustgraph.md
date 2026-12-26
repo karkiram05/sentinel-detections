@@ -25,7 +25,7 @@ TrustGraph reads AWS IAM trust policies, not Azure federated credentials, so the
 | Check | Result |
 | --- | --- |
 | Issuer | `https://token.actions.githubusercontent.com` |
-| Subject | `repo:karkiram05/sentinel-detections:ref:refs/heads/main`, so pull requests, other branches and forks cannot sign in |
+| Subject | `repo:karkiram05@215150449/sentinel-detections@1500411524:ref:refs/heads/main`. Only runs from `main` can sign in, not pull requests, other branches or forks. The IDs mean a new repository with the same name would not be trusted either |
 | Audience | `api://AzureADTokenExchange` |
 | Roles | Microsoft Sentinel Contributor on `rg-sentinel-lab`, nothing at subscription level |
 

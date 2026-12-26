@@ -5,6 +5,7 @@
 - Deploy identity limited to Microsoft Sentinel Contributor on the lab resource group.
 - Maturity levels for every rule, shown in Sentinel and checked by the tests.
 - TrustGraph scan of the workflows, security policy, contributing guide and templates.
+- First automatic deploy: all eight rules updated in Sentinel by the pipeline after merging pull request #3.
 
 ## 25 December 2026
 - Activity log connected. Rules 7 (Owner role granted) and 8 (firewall rule open to the internet) built and tested.

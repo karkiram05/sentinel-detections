@@ -53,6 +53,8 @@ Tested on 25 December 2026: [pull request #1](https://github.com/karkiram05/sent
 
 A merge into `main` that changes a rule runs `deploy`. It signs in to Azure with OpenID Connect as a managed identity that only holds Microsoft Sentinel Contributor on the lab resource group, and deploys only the rules that changed. No password, key or token is stored in GitHub: the three repository variables are IDs, not secrets. [SECURITY.md](SECURITY.md) lists the rest of the protections.
 
+Tested on 26 December 2026: merging [pull request #3](https://github.com/karkiram05/sentinel-detections/pull/3) changed all eight rules, and `deploy` updated each of them in Sentinel between 11:10 and 11:15 UTC. The Activity log shows every deployment made by the deploy identity, not by my account. The repository has no secrets.
+
 ## Working on it
 
 [CONTRIBUTING.md](CONTRIBUTING.md) explains how to change a rule, from branch to Sentinel. [CHANGELOG.md](CHANGELOG.md) lists what changed day by day.
