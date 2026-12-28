@@ -37,11 +37,11 @@ SecurityEvent
 | where CommandLine has "sc" and CommandLine has "create"
 | project TimeGenerated, Computer, SubjectUserName, ParentProcessName, CommandLine
 
-// 7. The same service in Sysmon's registry events
+// 7. The same service in Sysmon's registry events: which program a new service runs
 Event
 | where TimeGenerated between (start .. end) and Source == "Microsoft-Windows-Sysmon" and EventID in (12, 13)
 | extend Data = parse_xml(EventData)
 | mv-apply d = Data.DataItem.EventData.Data on (summarize Fields = make_bag(bag_pack(tostring(d["@Name"]), tostring(d["#text"]))))
 | extend TargetObject = tostring(Fields.TargetObject), Details = tostring(Fields.Details), Image = tostring(Fields.Image)
-| where TargetObject has @"\CurrentControlSet\Services\"
-| project TimeGenerated, Image, TargetObject, Details
+| where TargetObject has @"\CurrentControlSet\Services\" and TargetObject endswith @"\ImagePath"
+| project TimeGenerated, Image, Service = tostring(split(TargetObject, @"\")[-2]), Runs = Details
