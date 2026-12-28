@@ -7,7 +7,7 @@
 3. Run `python3 tools/build_bicep.py` and `pytest`.
 4. Run the rule's test and save the evidence: `fired.png` and the result in `notes.md`.
 5. Open a pull request. The `checks` workflow must pass before it can merge.
-6. After the merge, the `deploy` workflow deploys only the rules that changed.
+6. After the merge, the `deploy` workflow deploys only the rules that changed. A new rule also updates the automation rule, so its incidents get tagged.
 
 A new rule folder is numbered and named in lowercase with hyphens, such as `09-new-service-installed`.
 

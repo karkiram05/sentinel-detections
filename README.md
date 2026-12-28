@@ -4,11 +4,35 @@
 [![deploy](https://github.com/karkiram05/sentinel-detections/actions/workflows/deploy.yml/badge.svg)](https://github.com/karkiram05/sentinel-detections/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A small lab for catching attacks in Microsoft Sentinel. I run a safe test attack on my own Windows VM, write a KQL rule that catches it, and keep the evidence here. Rules go live in Sentinel through a pull request and a deploy pipeline that stores no secrets. See [how it fits together](docs/architecture.md).
+Detection engineering in Microsoft Sentinel, built and tested end to end. I attack my own Windows machine in Azure, write KQL rules that catch it, prove each rule fires and stays quiet, and ship the rules through a pipeline that stores no secrets.
 
-## Status
+## The problem
 
-Started 17 December 2026. The lab is running and its logs reach Sentinel (see [lab](lab)). Rules 1 to 5 were tested on 22 December 2026, rule 6 on 23 December and rules 7 and 8 on 25 December: each one caught its test attack and raised an incident. Rules 1 to 6 also stayed quiet during normal use. Rules 7 and 8 read the Activity log, which only reaches the workspace since 25 December, so their quiet-period check is still to do. The [incident report](reports/2026-12-22-lab-test-attack.md) walks through that test in plain language.
+A rule that is never tested is a guess. Many SOC rules have never seen the attack they are meant to catch, fire on normal activity until people ignore them, or were edited by hand in the portal with no record of why. This lab treats a detection like code: every rule has a test attack, saved proof that it fired, a quiet period of normal use, written false alarms and evasions, and it only reaches Sentinel through a reviewed pull request.
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Azure["Azure: rg-sentinel-lab"]
+        VM["Windows VM<br/>Sysmon, audit policy"] -->|Azure Monitor Agent| LAW["Log Analytics"]
+        ACT["Activity log"] --> LAW
+        LAW --> SEN["Microsoft Sentinel<br/>8 rules"]
+        SEN --> INC["Incidents"]
+        AUTO["Automation rule"] -->|tag| INC
+    end
+    subgraph GitHub
+        PR["Pull request"] --> CHK["checks"] -->|required| MAIN["main"] --> DEP["deploy"]
+    end
+    DEP -->|OpenID Connect, no secret| SEN
+    DEP --> AUTO
+    ATT["Atomic Red Team<br/>and Cloud Shell tests"] --> VM
+    ATT --> ACT
+```
+
+More detail in [docs/architecture.md](docs/architecture.md).
+
+## Results
 
 | # | Detection | MITRE ATT&CK | Log | Maturity |
 | --- | --- | --- | --- | --- |
@@ -18,49 +42,52 @@ Started 17 December 2026. The lab is running and its logs reach Sentinel (see [l
 | 4 | New scheduled task | T1053.005 | 4698 | 3, tuned |
 | 5 | Program set to start at login | T1547.001 | Sysmon 13 | 3, tuned |
 | 6 | Security log cleared | T1685.005 | 1102 | 3, tuned |
-| 7 | Owner role granted in Azure | T1098.003 | AzureActivity | 2, tested |
-| 8 | Firewall rule opened to the internet | T1686.001 | AzureActivity | 2, tested |
+| 7 | Owner role granted in Azure | T1098.003 | AzureActivity | 3, tuned |
+| 8 | Firewall rule opened to the internet | T1686.001 | AzureActivity | 3, tuned |
 
-Level 2 means the rule fired on its test attack. Level 3 means it also stayed quiet during normal use and its false alarms and evasions are written down. The levels are defined in [CONTRIBUTING.md](CONTRIBUTING.md). Each rule's folder in [detections](detections) holds its evidence.
+Level 3 means the rule fired on its test attack, stayed quiet during normal use, and its false alarms and evasions are written down. The levels are defined in [CONTRIBUTING.md](CONTRIBUTING.md). Technique IDs follow ATT&CK v20.1.
 
-Technique IDs follow ATT&CK v20.1.
+- Every rule fired on its own test attack, 3 to 12 minutes after the attack. Each folder in [detections](detections) holds the screenshot and the numbers.
+- Replaying the rules over quiet periods found no false alarms after tuning. One false alarm found in testing, Windows' own `ctfmon.exe` login entry, is excluded in rule 5.
+INCIDENT_RESULTS
+- A pull request that removed an ATT&CK ID [was blocked](docs/blocked-pr.png), and a direct push to `main` was refused.
+- The first automatic deploy updated all eight rules in Sentinel, made by the deploy identity, with no secret stored in GitHub.
+
+## Limits
+
+- One Windows Server VM and one subscription. No domain controller, so no Kerberos or Active Directory attacks yet.
+- The tests are simulations from Atomic Red Team and my own scripts, run as SYSTEM through Azure Run Command. A real attacker would move between accounts and machines.
+- The Windows System log is not collected, so service installs (event 7045) are invisible to the rules. The full-chain incident shows what that costs.
+- Quiet periods are hours to days of a quiet lab, not months of a busy company network. Real false-alarm rates would be higher.
+- Sentinel does not know ATT&CK v20's new IDs T1685 and T1686 yet, so rules 6 and 8 send the old parent IDs to Sentinel.
 
 ## Repository layout
 
 | Folder or file | What it holds |
 | --- | --- |
+| [detections](detections) | One folder per rule: `rule.yaml`, the generated `rule.bicep`, the test attack, notes and a screenshot of it firing |
+| [scenarios](scenarios) | Multi-step attacks that test the rules together, with the hunting queries used afterwards |
+| [reports](reports) | Incident reports, written for a reader outside IT |
+| [automation](automation) | The Sentinel automation rule that tags lab incidents |
 | [lab](lab) | Scripts that build the Azure lab, with tested results |
-| [detections](detections) | One folder per rule: the rule, the test attack, notes and a screenshot of it firing |
-| [reports](reports) | Incident reports written after each test |
-| [kql-practice](kql-practice) | Queries I used to learn KQL, with sample data and tested results |
-| [tools](tools) | Scripts that deploy the rules, run the tests and replay rules over past logs |
+| [tools](tools) | Deploy, test and replay scripts |
 | [tests](tests) | Checks on every rule file, run with pytest |
-| [.github/workflows](.github/workflows) | `checks` must pass before anything is merged into `main`. `deploy` ships changed rules to Sentinel after a merge |
-| [docs](docs) | [Architecture](docs/architecture.md), [what broke](docs/what-broke.md) and the [TrustGraph scan](docs/trustgraph.md) |
+| [.github/workflows](.github/workflows) | `checks` gates every pull request. `deploy` ships changed rules after a merge |
+| [docs](docs) | [Architecture](docs/architecture.md), [what broke](docs/what-broke.md), the [TrustGraph scan](docs/trustgraph.md) and the [demo script](docs/demo-script.md) |
+| [kql-practice](kql-practice) | Queries I wrote while learning KQL |
 
-## Checking the rules
+## Try it
 
 ```bash
 pip install -r requirements.txt
-pytest
+pytest                                   # checks every rule file
+python3 tools/check.py 02 --timespan P1D --show    # replay a rule over the last day (needs Azure access)
 ```
 
-Every pull request runs the same checks in GitHub Actions, builds every `rule.bicep` and scans the whole history for secrets. `main` only accepts changes through a pull request with those checks passing. The actions are pinned to commit SHAs, the downloaded tools are checked against their SHA-256, and the workflow can only read the repository.
-
-Tested on 25 December 2026: [pull request #1](https://github.com/karkiram05/sentinel-detections/pull/1) removed rule 1's ATT&CK ID on purpose. The check failed and GitHub blocked the merge ([screenshot](docs/blocked-pr.png)). A direct push to `main` was refused with "Changes must be made through a pull request".
-
-## Deploying
-
-A merge into `main` that changes a rule runs `deploy`. It signs in to Azure with OpenID Connect as a managed identity that only holds Microsoft Sentinel Contributor on the lab resource group, and deploys only the rules that changed. No password, key or token is stored in GitHub: the three repository variables are IDs, not secrets. [SECURITY.md](SECURITY.md) lists the rest of the protections.
-
-Tested on 26 December 2026: merging [pull request #3](https://github.com/karkiram05/sentinel-detections/pull/3) changed all eight rules, and `deploy` updated each of them in Sentinel between 11:10 and 11:15 UTC. The Activity log shows every deployment made by the deploy identity, not by my account. The repository has no secrets.
-
-## Working on it
-
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how to change a rule, from branch to Sentinel. [CHANGELOG.md](CHANGELOG.md) lists what changed day by day.
+Building the lab from scratch takes the scripts in [lab](lab), in order, and about an hour. Every change after that goes through a pull request: [CONTRIBUTING.md](CONTRIBUTING.md) walks through it, and [SECURITY.md](SECURITY.md) lists how the pipeline is protected. [CHANGELOG.md](CHANGELOG.md) has the history, and [docs/what-broke.md](docs/what-broke.md) has every problem I hit and how I fixed it.
 
 ## Scope
 
-This is a personal lab, not a production system. Test attacks only run on machines I own.
+A personal lab, not a production system. Test attacks only run on machines and resources I own.
 
 Built by Ram Karki.
