@@ -49,7 +49,7 @@ Level 3 means the rule fired on its test attack, stayed quiet during normal use,
 
 - Every rule fired on its own test attack, 3 to 12 minutes after the attack. Each folder in [detections](detections) holds the screenshot and the numbers.
 - Replaying the rules over quiet periods found no false alarms after tuning. One false alarm found in testing, Windows' own `ctfmon.exe` login entry, is excluded in rule 5.
-INCIDENT_RESULTS
+- A [four-step attack chain](reports/2026-12-28-full-chain.md) raised two High incidents, tagged by the automation rule. Hunting found all four steps. The report names six gaps, among them a new service and Azure Run Command use that no rule covers, and two bugs in my own rules that only showed up under real conditions. Both bugs are fixed and covered by a test.
 - A pull request that removed an ATT&CK ID [was blocked](docs/blocked-pr.png), and a direct push to `main` was refused.
 - The first automatic deploy updated all eight rules in Sentinel, made by the deploy identity, with no secret stored in GitHub.
 

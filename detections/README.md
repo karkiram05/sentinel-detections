@@ -26,4 +26,6 @@ See [tools](../tools) for deploying, testing and replaying rules. The Atomic Red
 
 ## Late logs
 
-Logs reach the workspace a few minutes after they happen. A rule that runs every 5 minutes and only looks back 5 minutes would miss any event that arrives late. Rules 1, 4, 5, 6 and 8 look back 15 minutes but only count events that arrived in the last 5, using `ingestion_time()`, so each event is seen once. Rules 2 and 3 look back an hour and use a one-hour suppression instead. Rule 7 looks back an hour for the half of the event it joins to, but only alerts on events that arrived in the last 5 minutes.
+Logs reach the workspace a few minutes after they happen, and much later when a machine has been switched off. On 28 December, after five days off, events arrived 16 to 27 minutes late while the agent caught up. Rule 1 looked back only 15 minutes and missed an encoded PowerShell command because of it ([report](../reports/2026-12-28-full-chain.md)).
+
+Every rule now looks back an hour. Rules 1, 4, 5, 6 and 8 also only alert on events that arrived in the last 5 minutes (`ingestion_time()`), so a late event is caught once and not reported twice. Rules 2, 3 and 7 join two events and use a one-hour suppression instead.

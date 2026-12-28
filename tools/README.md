@@ -10,6 +10,7 @@ Run these from Azure Cloud Shell, at the root of the repo. Each one takes rule n
 | `tools/run-tests.sh run [rules]` | Runs each rule's `test.ps1` on the lab VM, one a minute |
 | `tools/run-tests.sh cleanup [rules]` | Undoes what the tests left behind |
 | `python3 tools/check.py [rules] --timespan <start>/<end> --show` | Replays rules over a past window and lists what they would have caught |
+| `python3 tools/hunt.py <file.kql> --start <UTC> --end <UTC>` | Runs every query in a hunting file over one window, such as `scenarios/01-full-chain/investigate.kql` |
 
 `lab.py` holds the resource names, the shared helpers and the code that turns `rule.yaml` into the Sentinel rule.
 

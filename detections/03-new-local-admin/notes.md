@@ -4,6 +4,8 @@
 
 **Test:** Atomic Red Team T1136.001, test 8, "Create a new Windows admin user". It runs `net user /add` and `net localgroup administrators /add`.
 
+**Fixed after the full-chain incident, 28 December 2026:** the query did not output `TimeGenerated`, so Sentinel dated the alert at the start of its one-hour search window, 43 minutes before the account existed. It now outputs the time the account was added, and `tests/test_rules.py` refuses any rule without `TimeGenerated`.
+
 ## What could trigger it by mistake
 
 - An admin setting up a new server, or a new colleague's admin account.

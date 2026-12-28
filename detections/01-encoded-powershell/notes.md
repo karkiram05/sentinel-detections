@@ -4,6 +4,8 @@
 
 **Test:** Atomic Red Team T1059.001, test 17, "PowerShell Command Execution". It runs `powershell.exe -e` with an encoded `Write-Host "Hello, from PowerShell!"`.
 
+**Missed in the full-chain incident, 28 December 2026:** the event arrived 21 minutes late after the VM had been off for five days, and the rule only looked back 15 minutes. The look-back is now an hour. Replaying the rule against that exact event: 0 matches with 15 minutes, 1 with an hour.
+
 ## What could trigger it by mistake
 
 - Management and deployment tools, such as SCCM, Intune scripts and some backup agents, send encoded commands so that quotes survive the trip.

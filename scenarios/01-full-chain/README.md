@@ -14,4 +14,4 @@ scenarios/01-full-chain/run.sh run
 scenarios/01-full-chain/run.sh cleanup
 ```
 
-`investigate.kql` holds the queries used to investigate it. The result is in [the report](../../reports/2026-12-28-full-chain.md).
+`investigate.kql` holds the eight queries used to investigate it. Run them with `python3 tools/hunt.py scenarios/01-full-chain/investigate.kql --start <UTC> --end <UTC>`. The result is in [the report](../../reports/2026-12-28-full-chain.md).

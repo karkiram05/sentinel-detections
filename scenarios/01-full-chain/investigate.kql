@@ -47,3 +47,9 @@ Event
 | extend TargetObject = tostring(Fields.TargetObject), Details = tostring(Fields.Details), Image = tostring(Fields.Image)
 | where TargetObject has @"\CurrentControlSet\Services\" and TargetObject endswith @"\ImagePath"
 | project TimeGenerated, Image, Service = tostring(split(TargetObject, @"\")[-2]), Runs = Details
+
+// 8. How the commands reached the machine: Azure Run Command calls in the Activity log
+AzureActivity
+| where TimeGenerated between (start .. end)
+| where OperationNameValue =~ "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION" and ActivityStatusValue =~ "Start"
+| project TimeGenerated, Caller, VM = tostring(split(_ResourceId, "/")[-1])
