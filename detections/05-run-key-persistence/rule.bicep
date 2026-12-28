@@ -33,7 +33,7 @@ Event
 | project TimeGenerated, Computer, User, Image, TargetObject, Details
 '''
     queryFrequency: 'PT5M'
-    queryPeriod: 'PT15M'
+    queryPeriod: 'PT1H'
     triggerOperator: 'GreaterThan'
     triggerThreshold: 0
     suppressionEnabled: false

@@ -36,7 +36,7 @@ AzureActivity
 | project TimeGenerated, Caller, NsgRule, Source, Ports
 '''
     queryFrequency: 'PT5M'
-    queryPeriod: 'PT15M'
+    queryPeriod: 'PT1H'
     triggerOperator: 'GreaterThan'
     triggerThreshold: 0
     suppressionEnabled: false

@@ -91,6 +91,11 @@ def test_entity_columns_are_projected(rule_dir):
             assert re.search(rf"\b{field['columnName']}\b", projected), field["columnName"]
 
 
+def test_alert_time_comes_from_the_event(rule_dir):
+    projected = load_rule(rule_dir)["query"].strip().splitlines()[-1]
+    assert re.search(r"\bTimeGenerated\b", projected), "without TimeGenerated, Sentinel dates the alert at the start of the query window"
+
+
 def test_deploy_body_builds(rule_dir):
     props = body(load_rule(rule_dir))["properties"]
     assert props["queryFrequency"].startswith("PT")

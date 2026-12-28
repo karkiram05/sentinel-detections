@@ -30,7 +30,7 @@ SecurityEvent
 | project AddedTime = TimeGenerated, Computer, MemberSid, AddedBy = SubjectUserName
 | join kind=inner created on Computer, $left.MemberSid == $right.NewAccountSid
 | where AddedTime between (CreatedTime .. (CreatedTime + 1h))
-| project AddedTime, Computer, NewAccount, NewAccountSid, CreatedBy, AddedBy, CreatedTime
+| project TimeGenerated = AddedTime, Computer, NewAccount, NewAccountSid, CreatedBy, AddedBy, CreatedTime
 '''
     queryFrequency: 'PT5M'
     queryPeriod: 'PT1H'

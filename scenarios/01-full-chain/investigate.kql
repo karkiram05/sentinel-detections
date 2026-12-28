@@ -19,12 +19,14 @@ SecurityEvent
 | where TargetUserName =~ "svc-report"
 | summarize Failed = countif(EventID == 4625), Succeeded = countif(EventID == 4624), First = min(TimeGenerated), Last = max(TimeGenerated) by LogonType
 
-// 4. Everything that ran on the host, without Windows' own background noise
+// 4. Programs started by a command shell, the way a hands-on attacker works
 SecurityEvent
 | where TimeGenerated between (start .. end) and EventID == 4688
-| where NewProcessName !has @"\Windows\WinSxS\" and NewProcessName !has "MsMpEng" and NewProcessName !has "WindowsAzure"
-| summarize Count = count(), First = min(TimeGenerated) by Process = tostring(split(NewProcessName, @"\")[-1]), ParentProcessName
-| order by First asc
+| where ParentProcessName has_any (@"\powershell.exe", @"\pwsh.exe", @"\cmd.exe")
+| extend Process = tostring(split(NewProcessName, @"\")[-1]), Parent = tostring(split(ParentProcessName, @"\")[-1])
+| where Process !in ("conhost.exe")
+| project TimeGenerated, Parent, Process, CommandLine = substring(CommandLine, 0, 120)
+| order by TimeGenerated asc
 
 // 5. Accounts created, added to groups or deleted
 SecurityEvent
