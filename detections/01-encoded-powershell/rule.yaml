@@ -10,7 +10,7 @@ requiredDataConnectors:
     dataTypes:
       - SecurityEvent
 queryFrequency: 5m
-queryPeriod: 15m
+queryPeriod: 1h
 triggerOperator: gt
 triggerThreshold: 0
 tactics:

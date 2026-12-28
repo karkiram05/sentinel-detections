@@ -3,7 +3,7 @@ import json
 import re
 import sys
 
-from lab import MATURITY, WORKSPACE, body, load_rule, rule_dirs
+from lab import DETECTIONS, MATURITY, WORKSPACE, body, load_rule, rule_dirs
 
 HEADER = "// Generated from rule.yaml by tools/build_bicep.py. Edit rule.yaml, not this file.\n"
 IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
@@ -56,8 +56,65 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {{
 """
 
 
+AUTOMATION = DETECTIONS.parent / "automation" / "tag-lab-incidents.bicep"
+AUTOMATION_ID = "6ad75adc-bc11-4c11-8d5e-317e434f571b"
+
+
+def render_automation():
+    rules = "\n".join(f"          '${{workspace.id}}/providers/Microsoft.SecurityInsights/alertRules/{load_rule(d)['id']}'"
+                      for d in rule_dirs())
+    return HEADER + f"""
+metadata name = 'Tag incidents from the detection lab'
+
+param workspaceName string = {literal(WORKSPACE)}
+
+resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' existing = {{
+  name: workspaceName
+}}
+
+resource tagLabIncidents 'Microsoft.SecurityInsights/automationRules@2024-03-01' = {{
+  scope: workspace
+  name: {literal(AUTOMATION_ID)}
+  properties: {{
+    displayName: 'Tag incidents from the detection lab'
+    order: 1
+    triggeringLogic: {{
+      isEnabled: true
+      triggersOn: 'Incidents'
+      triggersWhen: 'Created'
+      conditions: [
+        {{
+          conditionType: 'Property'
+          conditionProperties: {{
+            propertyName: 'IncidentRelatedAnalyticRuleIds'
+            operator: 'Contains'
+            propertyValues: [
+{rules}
+            ]
+          }}
+        }}
+      ]
+    }}
+    actions: [
+      {{
+        order: 1
+        actionType: 'ModifyProperties'
+        actionConfiguration: {{
+          labels: [
+            {{
+              labelName: 'detection-lab'
+            }}
+          ]
+        }}
+      }}
+    ]
+  }}
+}}
+"""
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Write each rule's rule.bicep from its rule.yaml.")
+    parser = argparse.ArgumentParser(description="Write each rule's rule.bicep from its rule.yaml, and the automation rule that tags their incidents.")
     parser.add_argument("rules", nargs="*", help="rule folders or numbers; all rules if left out")
     parser.add_argument("--check", action="store_true", help="fail if any rule.bicep is out of date, change nothing")
     args = parser.parse_args()
@@ -73,6 +130,15 @@ def main():
         else:
             target.write_text(text)
             print(f"wrote  {target.relative_to(rule_dir.parent.parent)}")
+    if not args.rules:
+        text = render_automation()
+        if not (AUTOMATION.is_file() and AUTOMATION.read_text() == text):
+            if args.check:
+                stale.append(AUTOMATION.name)
+            else:
+                AUTOMATION.parent.mkdir(exist_ok=True)
+                AUTOMATION.write_text(text)
+                print(f"wrote  automation/{AUTOMATION.name}")
     if stale:
         sys.exit(f"out of date, run tools/build_bicep.py: {', '.join(stale)}")
 

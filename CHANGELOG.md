@@ -1,5 +1,11 @@
 # Changelog
 
+## 28 December 2026
+- Full incident: a four-step attack chain, investigated only in Sentinel, with a report that names what the rules missed.
+- Automation rule that tags every incident from the lab's rules, generated from the rule IDs and deployed by the pipeline.
+- Rules 7 and 8 moved to maturity level 3 after a quiet period with real admin activity in it.
+- README rewritten around the problem, the design, the results and the limits. Demo script added.
+
 ## 26 December 2026
 - Deploy from GitHub to Sentinel on merge, signed in with OpenID Connect and no stored secret.
 - Deploy identity limited to Microsoft Sentinel Contributor on the lab resource group.

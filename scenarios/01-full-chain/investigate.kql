@@ -1,0 +1,55 @@
+// Queries used to investigate the full-chain incident, in the order I ran them.
+// Set the window to the incident: let start = datetime(2026-12-28T10:00:00Z); let end = datetime(2026-12-28T11:30:00Z);
+
+// 1. Which incidents opened, and did the automation rule tag them?
+SecurityIncident
+| where TimeGenerated between (start .. end)
+| summarize arg_max(TimeGenerated, Title, Severity, Status, Labels, AlertIds) by IncidentNumber
+| project IncidentNumber, Title, Severity, Status, Tags = Labels, Alerts = array_length(AlertIds)
+
+// 2. Which alerts are behind them, in time order?
+SecurityAlert
+| where TimeGenerated between (start .. end)
+| project StartTime, AlertName, AlertSeverity, Entities
+| order by StartTime asc
+
+// 3. The account that was guessed: every failed and successful logon
+SecurityEvent
+| where TimeGenerated between (start .. end) and EventID in (4624, 4625)
+| where TargetUserName =~ "svc-report"
+| summarize Failed = countif(EventID == 4625), Succeeded = countif(EventID == 4624), First = min(TimeGenerated), Last = max(TimeGenerated) by LogonType
+
+// 4. Programs started by a command shell, the way a hands-on attacker works
+SecurityEvent
+| where TimeGenerated between (start .. end) and EventID == 4688
+| where ParentProcessName has_any (@"\powershell.exe", @"\pwsh.exe", @"\cmd.exe")
+| extend Process = tostring(split(NewProcessName, @"\")[-1]), Parent = tostring(split(ParentProcessName, @"\")[-1])
+| where Process !in ("conhost.exe")
+| project TimeGenerated, Parent, Process, CommandLine = substring(CommandLine, 0, 120)
+| order by TimeGenerated asc
+
+// 5. Accounts created, added to groups or deleted
+SecurityEvent
+| where TimeGenerated between (start .. end) and EventID in (4720, 4722, 4724, 4726, 4732, 4733)
+| project TimeGenerated, EventID, Activity, TargetUserName, SubjectUserName
+
+// 6. Hunting for what the rules do not cover: new services
+SecurityEvent
+| where TimeGenerated between (start .. end) and EventID == 4688
+| where CommandLine has "sc" and CommandLine has "create"
+| project TimeGenerated, Computer, SubjectUserName, ParentProcessName, CommandLine
+
+// 7. The same service in Sysmon's registry events: which program a new service runs
+Event
+| where TimeGenerated between (start .. end) and Source == "Microsoft-Windows-Sysmon" and EventID in (12, 13)
+| extend Data = parse_xml(EventData)
+| mv-apply d = Data.DataItem.EventData.Data on (summarize Fields = make_bag(bag_pack(tostring(d["@Name"]), tostring(d["#text"]))))
+| extend TargetObject = tostring(Fields.TargetObject), Details = tostring(Fields.Details), Image = tostring(Fields.Image)
+| where TargetObject has @"\CurrentControlSet\Services\" and TargetObject endswith @"\ImagePath"
+| project TimeGenerated, Image, Service = tostring(split(TargetObject, @"\")[-2]), Runs = Details
+
+// 8. How the commands reached the machine: Azure Run Command calls in the Activity log
+AzureActivity
+| where TimeGenerated between (start .. end)
+| where OperationNameValue =~ "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION" and ActivityStatusValue =~ "Start"
+| project TimeGenerated, Caller, VM = tostring(split(_ResourceId, "/")[-1])
