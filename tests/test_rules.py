@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
-from build_bicep import render  # noqa: E402
+from build_bicep import AUTOMATION, render, render_automation  # noqa: E402
 from lab import body, iso, load_rule, rule_dirs  # noqa: E402
 
 RULES = rule_dirs()
@@ -100,3 +100,10 @@ def test_deploy_body_builds(rule_dir):
 def test_ids_are_unique():
     ids = [load_rule(d)["id"] for d in RULES]
     assert len(ids) == len(set(ids))
+
+
+def test_automation_covers_every_rule():
+    assert AUTOMATION.is_file() and AUTOMATION.read_text() == render_automation(), "run tools/build_bicep.py"
+    text = AUTOMATION.read_text()
+    for d in RULES:
+        assert load_rule(d)["id"] in text

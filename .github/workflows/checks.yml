@@ -40,7 +40,7 @@ jobs:
           curl -sSfL -o bicep "https://github.com/Azure/bicep/releases/download/${BICEP_VERSION}/bicep-linux-x64"
           echo "${BICEP_SHA256}  bicep" | sha256sum -c -
           chmod +x bicep
-          for f in detections/*/rule.bicep; do
+          for f in detections/*/rule.bicep automation/*.bicep; do
             ./bicep build "$f" --stdout > /dev/null
             echo "built $f"
           done
