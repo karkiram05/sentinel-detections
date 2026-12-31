@@ -4,7 +4,7 @@ description: |
   Someone used Azure Run Command to run a script on a virtual machine. It needs no network access to the VM and
   runs as SYSTEM, so an attacker with Azure rights can use it to take over the machine without logging in to it.
 severity: Medium
-maturity: 1
+maturity: 2
 requiredDataConnectors:
   - connectorId: AzureActivity
     dataTypes:

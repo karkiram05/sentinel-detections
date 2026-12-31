@@ -13,6 +13,7 @@ queryFrequency: 5m
 queryPeriod: 1h
 triggerOperator: gt
 triggerThreshold: 0
+groupAlerts: 5h
 suppressionDuration: 1h
 tactics:
   - CredentialAccess

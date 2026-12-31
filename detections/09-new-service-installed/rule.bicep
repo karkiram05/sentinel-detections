@@ -2,7 +2,7 @@
 
 metadata name = 'New Windows service installed'
 metadata severity = 'Medium'
-metadata maturity = '1 (draft)'
+metadata maturity = '2 (tested)'
 metadata attack = 'T1543.003'
 metadata test = 'test.ps1'
 
@@ -18,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'New Windows service installed'
-    description: 'A program is registered as a Windows service, recorded by Sysmon when the service\'s ImagePath is written.\nServices run as SYSTEM and start with Windows, so attackers install them to keep access and to run with full rights.\nMaturity: level 1, draft.'
+    description: 'A program is registered as a Windows service, recorded by Sysmon when the service\'s ImagePath is written.\nServices run as SYSTEM and start with Windows, so attackers install them to keep access and to run with full rights.\nMaturity: level 2, tested.'
     severity: 'Medium'
     enabled: true
     query: '''
@@ -68,7 +68,7 @@ Event
     incidentConfiguration: {
       createIncident: true
       groupingConfiguration: {
-        enabled: false
+        enabled: true
         reopenClosedIncident: false
         lookbackDuration: 'PT5H'
         matchingMethod: 'AllEntities'

@@ -17,7 +17,7 @@ flowchart LR
     subgraph Azure["Azure: rg-sentinel-lab"]
         VM["Windows VM<br/>Sysmon, audit policy"] -->|Azure Monitor Agent| LAW["Log Analytics"]
         ACT["Activity log"] --> LAW
-        LAW --> SEN["Microsoft Sentinel<br/>8 rules"]
+        LAW --> SEN["Microsoft Sentinel<br/>10 rules"]
         SEN --> INC["Incidents"]
         AUTO["Automation rule"] -->|tag| INC
     end
@@ -44,20 +44,25 @@ More detail in [docs/architecture.md](docs/architecture.md).
 | 6 | Security log cleared | T1685.005 | 1102 | 3, tuned |
 | 7 | Owner role granted in Azure | T1098.003 | AzureActivity | 3, tuned |
 | 8 | Firewall rule opened to the internet | T1686.001 | AzureActivity | 3, tuned |
+| 9 | New Windows service installed | T1543.003 | Sysmon 13 | 2, tested |
+| 10 | Command run on a VM through Azure | T1651 | AzureActivity | 2, tested |
 
-Level 3 means the rule fired on its test attack, stayed quiet during normal use, and its false alarms and evasions are written down. The levels are defined in [CONTRIBUTING.md](CONTRIBUTING.md). Technique IDs follow ATT&CK v20.1.
+Level 3 means the rule fired on its test attack, stayed quiet during normal use, and its false alarms and evasions are written down. Rules 9 and 10 were added on 31 December and have not had their quiet period yet. The levels are defined in [CONTRIBUTING.md](CONTRIBUTING.md). Technique IDs follow ATT&CK v20.1.
 
 - Every rule fired on its own test attack, 3 to 12 minutes after the attack. Each folder in [detections](detections) holds the screenshot and the numbers.
 - Replaying the rules over quiet periods found no false alarms after tuning. One false alarm found in testing, Windows' own `ctfmon.exe` login entry, is excluded in rule 5.
-- A [four-step attack chain](reports/2026-12-28-full-chain.md) raised two High incidents, tagged by the automation rule. Hunting found all four steps. The report names six gaps, among them a new service and Azure Run Command use that no rule covers, and two bugs in my own rules that only showed up under real conditions. Both bugs are fixed and covered by a test.
+- A [four-step attack chain](reports/2026-12-28-full-chain.md) first raised alerts for two of its four steps. Hunting found all four. The report names six gaps, among them a new service and Azure Run Command use that no rule covered, and two bugs in my own rules that only showed up under real conditions.
+- After two new rules and the two bug fixes, the same attack was run again on 31 December: **all four steps and the Run Command delivery raised alerts**, 9 to 25 minutes after each step.
+- The retest found one more problem, one event raising two alerts, and every rule now groups repeats into one incident.
 - A pull request that removed an ATT&CK ID [was blocked](docs/blocked-pr.png), and a direct push to `main` was refused.
-- The first automatic deploy updated all eight rules in Sentinel, made by the deploy identity, with no secret stored in GitHub.
+- Every merge deploys the changed rules to Sentinel through the pipeline, signed in by the deploy identity, with no secret stored in GitHub.
 
 ## Limits
 
 - One Windows Server VM and one subscription. No domain controller, so no Kerberos or Active Directory attacks yet.
 - The tests are simulations from Atomic Red Team and my own scripts, run as SYSTEM through Azure Run Command. A real attacker would move between accounts and machines.
-- The Windows System log is not collected, so service installs (event 7045) are invisible to the rules. The full-chain incident shows what that costs.
+- The Windows System log is not collected, so service installs (event 7045) are seen only through Sysmon's registry event, which does not say who asked for the service.
+- After a cold start the VM's logs reach Sentinel 15 to 25 minutes late. The rules cope by looking back an hour, but an analyst sees those alerts that much later.
 - Quiet periods are hours to days of a quiet lab, not months of a busy company network. Real false-alarm rates would be higher.
 - Sentinel does not know ATT&CK v20's new IDs T1685 and T1686 yet, so rules 6 and 8 send the old parent IDs to Sentinel.
 

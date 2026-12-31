@@ -102,6 +102,11 @@ def test_deploy_body_builds(rule_dir):
     assert props["incidentConfiguration"]["createIncident"] is True
 
 
+def test_repeated_alerts_join_one_incident(rule_dir):
+    grouping = body(load_rule(rule_dir))["properties"]["incidentConfiguration"]["groupingConfiguration"]
+    assert grouping["enabled"], "set groupAlerts, or one event can open two incidents (docs/what-broke.md)"
+
+
 def test_ids_are_unique():
     ids = [load_rule(d)["id"] for d in RULES]
     assert len(ids) == len(set(ids))

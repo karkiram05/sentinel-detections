@@ -7,3 +7,5 @@ Windows records new services as event 7045 in the System log and 4697 in the Sec
 **Test:** `test.ps1`, the same script as step 4 of the full-chain scenario. It creates the service `LabUpdater`, set to start with Windows and to run `cmd.exe /c echo lab > C:\Windows\Temp\labupdater.txt`. `test.ps1 cleanup` deletes it.
 
 **Found in the full-chain incident first.** This rule was written because the 28 December incident had no alert for the new service. Replaying it over the seven days before it was written found one match: `LabUpdater` from that incident, and nothing else.
+
+**Result, 31 December 2026:** step 4 of the full-chain scenario created `LabUpdater` at 09:44:51 UTC. The VM's logs reached Sentinel at 09:59, 14 minutes late after a cold start, and Sentinel raised a Medium alert at 10:01:37 (incident 13) naming the host. The same event raised a second alert at 10:05:33 (incident 17); see "Repeated alerts" in [docs/what-broke.md](../../docs/what-broke.md). Every rule now groups repeats into one incident.

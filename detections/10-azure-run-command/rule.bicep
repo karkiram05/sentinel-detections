@@ -2,7 +2,7 @@
 
 metadata name = 'Command run on a VM through Azure'
 metadata severity = 'Medium'
-metadata maturity = '1 (draft)'
+metadata maturity = '2 (tested)'
 metadata attack = 'T1651'
 metadata test = 'test.sh'
 
@@ -18,7 +18,7 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
   kind: 'Scheduled'
   properties: {
     displayName: 'Command run on a VM through Azure'
-    description: 'Someone used Azure Run Command to run a script on a virtual machine. It needs no network access to the VM and\nruns as SYSTEM, so an attacker with Azure rights can use it to take over the machine without logging in to it.\nMaturity: level 1, draft.'
+    description: 'Someone used Azure Run Command to run a script on a virtual machine. It needs no network access to the VM and\nruns as SYSTEM, so an attacker with Azure rights can use it to take over the machine without logging in to it.\nMaturity: level 2, tested.'
     severity: 'Medium'
     enabled: true
     query: '''
