@@ -6,6 +6,8 @@
 
 Someone guessed the password of a service account, used it to look around, created a hidden administrator account, and installed a program that starts with Windows. Sentinel raised two High incidents, both tagged automatically. The other two steps raised no alert: one because no rule covers it, and one because a rule had a bug that only showed up under real conditions. Hunting in the logs afterwards found all four steps. Both bugs are fixed.
 
+**Update, 31 December:** the two missing rules were added and the same attack was run again. This time every step raised an alert, and so did the way the commands arrived. See [Retest after the fixes](#retest-after-the-fixes-31-december).
+
 **Verdict:** if this had been real, it was a confirmed intrusion: one account compromised, two ways back in created, and nothing taken that the logs show.
 
 ## What happened
@@ -46,18 +48,36 @@ On the lab computer I did steps 2 and 3 with the scenario's cleanup, and checked
 
 ## What the rules missed
 
-1. **The new service, step 4.** No rule watches for new services, and the Windows System log, which records every new service as event 7045, is not collected. Hunting found it in two places that are collected: the `sc.exe create` command (event 4688) and Sysmon's registry event for the service's program. **Fix:** a rule on Sysmon registry writes to `...\Services\*\ImagePath`, with known installers excluded. It needs a quiet period first, because software updates create services too.
+1. **The new service, step 4.** No rule watches for new services, and the Windows System log, which records every new service as event 7045, is not collected. Hunting found it in two places that are collected: the `sc.exe create` command (event 4688) and Sysmon's registry event for the service's program. **Fix:** a rule on Sysmon registry writes to `...\Services\*\ImagePath`, with known installers excluded. It needs a quiet period first, because software updates create services too. **Done 31 December:** [rule 9](../detections/09-new-service-installed). Replaying it over the seven days before found only this service.
 2. **The scrambled PowerShell, step 2, which rule 1 should have caught.** After five days switched off, the computer's logs arrived 16 to 27 minutes late while the agent caught up. Rule 1 only looked 15 minutes back, so by the time this event arrived, it was already too old for the rule. Rules 2 and 3 look back an hour, which is why they still fired. **Fixed:** rules 1, 4, 5, 6 and 8 now look back an hour. Replaying rule 1 against this exact late event finds nothing with a 15-minute window and catches it with a 1-hour window.
 3. **The wrong time on incident 11.** Its alert said the attack started at 10:31, before it happened. Rule 3 did not hand Sentinel the event's own time, so Sentinel used the start of the rule's search window instead. **Fixed:** rule 3 now reports the time the account was added, and a new test refuses any rule that leaves the event time out.
 4. **Discovery on its own.** `whoami` and `net user` raise no alert unless they are hidden in scrambled PowerShell. They are too common to alert on one by one. A better rule would look for several of them from one account within a few minutes.
-5. **How the commands reached the machine.** Every step arrived through Azure Run Command, which runs scripts as SYSTEM on a VM without logging in. Anyone with enough Azure access can do the same (ATT&CK T1651). The Activity log recorded all four calls, but no rule looks at them. **Fix:** a rule on `RUNCOMMAND/ACTION` from accounts that are not on a short allowed list. In this lab I am the one using Run Command, so the rule would need my own account excluded and a reason for every exclusion.
+5. **How the commands reached the machine.** Every step arrived through Azure Run Command, which runs scripts as SYSTEM on a VM without logging in. Anyone with enough Azure access can do the same (ATT&CK T1651). The Activity log recorded all four calls, but no rule looks at them. **Fix:** a rule on `RUNCOMMAND/ACTION` from accounts that are not on a short allowed list. In this lab I am the one using Run Command, so the allowed list stays empty and the rule fires on every test. **Done 31 December:** [rule 10](../detections/10-azure-run-command).
 6. **Two separate incidents for one attack.** Sentinel did not join incidents 10 and 11. The shared tag and the same computer made them easy to connect by hand, but a person had to do it.
+
+## Retest after the fixes, 31 December
+
+Same four steps, same order, two minutes apart, on the same computer, again started from cold. Rules 9 and 10 were deployed just before.
+
+| Step | Time (UTC) | 28 December | 31 December | Minutes from step to alert |
+| --- | --- | --- | --- | --- |
+| How the commands arrived: Run Command | 09:36:55 | No rule | Rule 10, incident 12 | 9 |
+| 1. Guessed password, then login | 09:37:08 | Rule 2 | Rule 2, incident 14 | 25 |
+| 2. Scrambled PowerShell | 09:39:34 | **Missed** (late logs) | Rule 1, incident 15 | 22 |
+| 3. Backdoor admin account | 09:42:10 | Rule 3 | Rule 3, incident 16 | 20 |
+| 4. New service `LabUpdater` | 09:44:51 | **Missed** (no rule) | Rule 9, incident 13 | 17 |
+
+- **Five of five caught,** against two of four before. Every incident carried the `detection-lab` tag.
+- **The cloud side was fastest.** The Activity log reached Sentinel within minutes, so rule 10 raised the first alert at 09:46, before a single log from the computer had arrived. In a real attack through a stolen Azure account, that is the alert an analyst would see first.
+- **The computer's logs were late again.** Nothing arrived from it for 23 minutes after the cold start, then everything at once at 09:59. Every rule now looks back an hour, so all four still matched.
+- **Two new problems.** One event raised two alerts, and once two incidents: the service step opened incident 13 at 10:01 and incident 17 at 10:05. Every rule now groups alerts with the same entities into one incident. The alert for the service names the computer but no account, because Windows' service manager writes the registry value, not the person who asked for the service. The account is in the `sc.exe create` process event, which a triage step has to join in.
+- **Still missing:** the discovery commands on their own, and one incident joining all five alerts. Sentinel's own Fusion engine joined rules 7 and 8 into one incident on 25 December, but did not join these.
 
 ## Lessons
 
 - A test right after a deploy is the easy case. The hard case is a computer that has been off, a backlog of logs, and a rule with a short memory. Every rule now looks back at least an hour.
 - Hunting caught what the rules missed, but only because Sysmon and process logging were already on. Collecting the right logs matters more than writing more rules.
-- Two of four steps raised alerts. That is what this lab is for: finding the gaps before an attacker does.
+- Two of four steps raised alerts the first time and all of them after the fixes. That is what this lab is for: finding the gaps before an attacker does, then proving they are closed.
 
 ## Technical appendix
 

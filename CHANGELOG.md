@@ -1,5 +1,11 @@
 # Changelog
 
+## 31 December 2026
+- Rule 9 (new Windows service) and rule 10 (command run on a VM through Azure Run Command), the two gaps named in the 28 December report. Both tested, maturity level 2.
+- The full-chain attack run again: all four steps raised an alert, plus rule 10 for how the commands arrived. Results added to the report.
+- Every rule groups repeated alerts with the same entities into one incident, after one event opened two incidents. Checked by a test.
+- The scenario's service step uses rule 9's test script.
+
 ## 28 December 2026
 - Full incident: a four-step attack chain, investigated only in Sentinel, with a report that names what the rules missed.
 - Automation rule that tags every incident from the lab's rules, generated from the rule IDs and deployed by the pipeline.

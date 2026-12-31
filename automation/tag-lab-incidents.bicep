@@ -33,6 +33,8 @@ resource tagLabIncidents 'Microsoft.SecurityInsights/automationRules@2024-03-01'
           '${workspace.id}/providers/Microsoft.SecurityInsights/alertRules/0a8cf51b-c1c0-4433-b50a-1337674928bd'
           '${workspace.id}/providers/Microsoft.SecurityInsights/alertRules/9aa78ecf-caa5-4b1a-b0ed-15843bff4c61'
           '${workspace.id}/providers/Microsoft.SecurityInsights/alertRules/e9cdf836-620c-447c-9373-1b0e09736a4c'
+          '${workspace.id}/providers/Microsoft.SecurityInsights/alertRules/19f8f21f-1233-4c35-9c23-817f51f30387'
+          '${workspace.id}/providers/Microsoft.SecurityInsights/alertRules/d127f754-6a73-483b-8875-319d2c9f50f0'
             ]
           }
         }

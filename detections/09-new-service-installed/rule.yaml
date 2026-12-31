@@ -1,0 +1,40 @@
+id: 19f8f21f-1233-4c35-9c23-817f51f30387
+name: New Windows service installed
+description: |
+  A program is registered as a Windows service, recorded by Sysmon when the service's ImagePath is written.
+  Services run as SYSTEM and start with Windows, so attackers install them to keep access and to run with full rights.
+severity: Medium
+maturity: 2
+requiredDataConnectors:
+  - connectorId: WindowsForwardedEvents
+    dataTypes:
+      - Event
+queryFrequency: 5m
+queryPeriod: 1h
+triggerOperator: gt
+triggerThreshold: 0
+groupAlerts: 5h
+tactics:
+  - Persistence
+  - PrivilegeEscalation
+relevantTechniques:
+  - T1543.003
+query: |
+  Event
+  | where ingestion_time() > ago(5m)
+  | where Source == "Microsoft-Windows-Sysmon" and EventID == 13
+  | extend Data = parse_xml(EventData).DataItem.EventData.Data
+  | mv-apply d = Data on (summarize Fields = make_bag(bag_pack(tostring(d["@Name"]), tostring(d["#text"]))))
+  | extend TargetObject = tostring(Fields.TargetObject), Details = tostring(Fields.Details), Image = tostring(Fields.Image), User = tostring(Fields.User)
+  | where TargetObject has @"\CurrentControlSet\Services\" and TargetObject endswith @"\ImagePath"
+  | extend Service = tostring(split(TargetObject, @"\")[-2])
+  | project TimeGenerated, Computer, User, Image, Service, ServicePath = Details, TargetObject
+entityMappings:
+  - entityType: Host
+    fieldMappings:
+      - identifier: FullName
+        columnName: Computer
+  - entityType: Account
+    fieldMappings:
+      - identifier: FullName
+        columnName: User
