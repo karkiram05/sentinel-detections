@@ -22,8 +22,10 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
     severity: 'Medium'
     enabled: true
     query: '''
+let allowed_callers = dynamic([]);
 AzureActivity
 | where ingestion_time() > ago(5m)
+| where Caller !in~ (allowed_callers)
 | where OperationNameValue in~ ("MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION", "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE")
 | where ActivityStatusValue =~ "Start"
 | extend VM = tostring(split(_ResourceId, "/")[-1])
@@ -75,7 +77,7 @@ AzureActivity
     incidentConfiguration: {
       createIncident: true
       groupingConfiguration: {
-        enabled: false
+        enabled: true
         reopenClosedIncident: false
         lookbackDuration: 'PT5H'
         matchingMethod: 'AllEntities'

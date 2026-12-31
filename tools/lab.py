@@ -58,9 +58,9 @@ def body(rule):
         "incidentConfiguration": {
             "createIncident": True,
             "groupingConfiguration": {
-                "enabled": False,
+                "enabled": "groupAlerts" in rule,
                 "reopenClosedIncident": False,
-                "lookbackDuration": "PT5H",
+                "lookbackDuration": iso(rule.get("groupAlerts", "5h")),
                 "matchingMethod": "AllEntities",
             },
         },

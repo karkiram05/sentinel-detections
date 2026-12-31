@@ -13,13 +13,16 @@ queryFrequency: 5m
 queryPeriod: 1h
 triggerOperator: gt
 triggerThreshold: 0
+groupAlerts: 5h
 tactics:
   - Execution
 relevantTechniques:
   - T1651
 query: |
+  let allowed_callers = dynamic([]);
   AzureActivity
   | where ingestion_time() > ago(5m)
+  | where Caller !in~ (allowed_callers)
   | where OperationNameValue in~ ("MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION", "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE")
   | where ActivityStatusValue =~ "Start"
   | extend VM = tostring(split(_ResourceId, "/")[-1])

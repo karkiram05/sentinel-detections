@@ -12,7 +12,7 @@ steps=(
   "1 Guess a password, then log in|$ROOT/detections/02-password-guessing-then-success/test.ps1"
   "2 Encoded PowerShell runs discovery|$HERE/discovery.ps1"
   "3 Create a backdoor admin account|$ROOT/detections/03-new-local-admin/test.ps1"
-  "4 Install a service that starts with Windows|$HERE/service.ps1"
+  "4 Install a service that starts with Windows|$ROOT/detections/09-new-service-installed/test.ps1"
 )
 
 for i in "${!steps[@]}"; do
