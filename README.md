@@ -63,6 +63,7 @@ Level 3 means the rule fired on its test attack, stayed quiet during normal use,
 - The tests are simulations from Atomic Red Team and my own scripts, run as SYSTEM through Azure Run Command. A real attacker would move between accounts and machines.
 - The Windows System log is not collected, so service installs (event 7045) are seen only through Sysmon's registry event, which does not say who asked for the service.
 - After a cold start the VM's logs reach Sentinel 15 to 25 minutes late. The rules cope by looking back an hour, but an analyst sees those alerts that much later.
+- Rule 9 can still open two incidents for one service install even with grouping on. The cause is not found yet.
 - Quiet periods are hours to days of a quiet lab, not months of a busy company network. Real false-alarm rates would be higher.
 - Sentinel does not know ATT&CK v20's new IDs T1685 and T1686 yet, so rules 6 and 8 send the old parent IDs to Sentinel.
 

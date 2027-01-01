@@ -64,6 +64,15 @@ Event
           }
         ]
       }
+      {
+        entityType: 'Process'
+        fieldMappings: [
+          {
+            identifier: 'CommandLine'
+            columnName: 'ServicePath'
+          }
+        ]
+      }
     ]
     incidentConfiguration: {
       createIncident: true
