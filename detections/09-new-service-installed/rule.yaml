@@ -38,3 +38,7 @@ entityMappings:
     fieldMappings:
       - identifier: FullName
         columnName: User
+  - entityType: Process
+    fieldMappings:
+      - identifier: CommandLine
+        columnName: ServicePath

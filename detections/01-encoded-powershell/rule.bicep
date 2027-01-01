@@ -22,6 +22,12 @@ resource rule 'Microsoft.SecurityInsights/alertRules@2024-03-01' = {
     severity: 'Medium'
     enabled: true
     query: '''
+let sysmon = Event
+    | where Source == "Microsoft-Windows-Sysmon" and EventID == 1
+    | extend Data = parse_xml(EventData).DataItem.EventData.Data
+    | mv-apply d = Data on (summarize Fields = make_bag(bag_pack(tostring(d["@Name"]), tostring(d["#text"]))))
+    | project Computer, CommandLine = tostring(Fields.CommandLine), SysmonTime = TimeGenerated,
+        SHA256 = extract(@"SHA256=([0-9A-Fa-f]{64})", 1, tostring(Fields.Hashes));
 SecurityEvent
 | where ingestion_time() > ago(5m)
 | where EventID == 4688
@@ -29,7 +35,12 @@ SecurityEvent
 | where CommandLine matches regex @"(?i)\s[-/]e(c|nc?o?d?e?d?c?o?m?m?a?n?d?)?\s+[A-Za-z0-9+/]{16,}={0,2}"
 | extend Encoded = extract(@"([A-Za-z0-9+/]{16,}={0,2})\s*$", 1, CommandLine)
 | extend Decoded = replace_string(base64_decode_tostring(Encoded), "\u0000", "")
-| project TimeGenerated, Computer, Account, ParentProcessName, NewProcessName, CommandLine, Decoded
+| join kind=leftouter sysmon on Computer, CommandLine
+| extend Gap = iff(isnull(SysmonTime), 0, abs(datetime_diff("second", SysmonTime, TimeGenerated)))
+| where Gap <= 120
+| summarize arg_min(Gap, *) by TimeGenerated, Computer, CommandLine
+| extend HashAlgorithm = iff(isempty(SHA256), "", "SHA256"), SHA256 = tolower(SHA256)
+| project TimeGenerated, Computer, Account, ParentProcessName, NewProcessName, CommandLine, Decoded, SHA256, HashAlgorithm
 '''
     queryFrequency: 'PT5M'
     queryPeriod: 'PT1H'
@@ -59,6 +70,28 @@ SecurityEvent
           {
             identifier: 'FullName'
             columnName: 'Account'
+          }
+        ]
+      }
+      {
+        entityType: 'Process'
+        fieldMappings: [
+          {
+            identifier: 'CommandLine'
+            columnName: 'CommandLine'
+          }
+        ]
+      }
+      {
+        entityType: 'FileHash'
+        fieldMappings: [
+          {
+            identifier: 'Algorithm'
+            columnName: 'HashAlgorithm'
+          }
+          {
+            identifier: 'Value'
+            columnName: 'SHA256'
           }
         ]
       }
