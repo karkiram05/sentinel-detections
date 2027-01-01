@@ -1,5 +1,9 @@
 # Changelog
 
+## 1 January 2027
+- Rule 1 hands over the command line and the program's SHA-256, taken from the matching Sysmon event 1. Rule 9 hands over the command the service runs. Both checked by replay and by a fresh test (incidents 19 and 20), for the lookups in [incident-triage](https://github.com/karkiram05/incident-triage).
+- Rule 9 still opened a second incident for one event (incident 21), so grouping does not cover every repeat yet.
+
 ## 31 December 2026
 - Rule 9 (new Windows service) and rule 10 (command run on a VM through Azure Run Command), the two gaps named in the 28 December report. Both tested, maturity level 2.
 - The full-chain attack run again: all four steps raised an alert, plus rule 10 for how the commands arrived. Results added to the report.
